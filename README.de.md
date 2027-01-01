@@ -89,7 +89,7 @@ Ein Weg zu einem Grundriss, dessen Lichter Home Assistant folgen, ist [Sweet Hom
 1. Die Wohnung in Sweet Home 3D nachbauen.
 2. Das Plugin von der [Release-Seite](https://github.com/shmuelzon/home-assistant-floor-plan/releases) laden und durch Öffnen der `.sh3p`-Datei installieren.
 3. Jede Lampe im Modell nach ihrer Entität in Home Assistant benennen, z. B. `light.wohnzimmer`. Verwendet werden nur sichtbare Lampen mit mehr als 0 % Leistung.
-4. **Werkzeuge → Home Assistant Floor Plan** starten. Das Plugin rendert die Bilder und erzeugt `floorplan.yaml`.
+4. Im Menü **Tools → Home Assistant Floor Plan** starten. Das Plugin rendert die Bilder und erzeugt `floorplan.yaml`.
 5. Die Bilder nach `config/www/` kopieren (die Pfade müssen zu denen im YAML passen).
 6. Ein eigenes Dashboard anlegen, z. B. mit der URL `dashboard-grundriss`, und das YAML als **erste Karte** einfügen (eine `picture-elements`-Karte).
 7. In der Futureshock-Karte `plan: dashboard-grundriss` setzen.
