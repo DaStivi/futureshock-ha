@@ -78,6 +78,24 @@ Dial gauges expect the rate in kB/s and the line rate in kbit/s.
 
 All other options are those of Flatwhite: see the [original documentation](docs/FLATWHITE.md).
 
+## Floor plan with Sweet Home 3D
+
+![Floor plan page](docs/futureshock/floorplan-en.png)
+
+<sub>The plan in this picture is a simple drawing for illustration, not a render.</sub>
+
+One way to get a plan with lights that follow Home Assistant is [Sweet Home 3D](https://www.sweethome3d.com) (free) with the [Home Assistant Floor Plan plugin](https://github.com/shmuelzon/home-assistant-floor-plan) by shmuelzon:
+
+1. Model your home in Sweet Home 3D.
+2. Download the plugin from its [releases page](https://github.com/shmuelzon/home-assistant-floor-plan/releases) and install it by opening the `.sh3p` file.
+3. Name each light in the model after its entity in Home Assistant, e.g. `light.living_room`. Only visible lights with a power above 0 % are used.
+4. Run **Tools → Home Assistant Floor Plan**. It renders the images and writes `floorplan.yaml`.
+5. Copy the images to your `config/www/` folder (the paths must match those in the YAML).
+6. Create a separate dashboard, e.g. with the URL `dashboard-floorplan`, and paste the YAML as its **first card** (a `picture-elements` card).
+7. Set `plan: dashboard-floorplan` in the Futureshock card.
+
+The page background shows through if the images are transparent.
+
 ## Licence
 
 [MIT](LICENSE). Original work © 2026 Fabio Petriccione.

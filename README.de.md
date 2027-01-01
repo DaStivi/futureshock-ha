@@ -78,6 +78,24 @@ Die Zeigerinstrumente erwarten die Datenrate in kB/s und die Leitungsrate in kbi
 
 Alle übrigen Optionen stammen von Flatwhite: siehe [Original-Dokumentation](docs/FLATWHITE.md) (englisch).
 
+## Grundriss mit Sweet Home 3D
+
+![Grundriss-Seite](docs/futureshock/floorplan-de.png)
+
+<sub>Der Plan in diesem Bild ist eine einfache Zeichnung zur Veranschaulichung, kein Rendering.</sub>
+
+Ein Weg zu einem Grundriss, dessen Lichter Home Assistant folgen, ist [Sweet Home 3D](https://www.sweethome3d.com) (kostenlos) mit dem [Home Assistant Floor Plan Plugin](https://github.com/shmuelzon/home-assistant-floor-plan) von shmuelzon:
+
+1. Die Wohnung in Sweet Home 3D nachbauen.
+2. Das Plugin von der [Release-Seite](https://github.com/shmuelzon/home-assistant-floor-plan/releases) laden und durch Öffnen der `.sh3p`-Datei installieren.
+3. Jede Lampe im Modell nach ihrer Entität in Home Assistant benennen, z. B. `light.wohnzimmer`. Verwendet werden nur sichtbare Lampen mit mehr als 0 % Leistung.
+4. **Werkzeuge → Home Assistant Floor Plan** starten. Das Plugin rendert die Bilder und erzeugt `floorplan.yaml`.
+5. Die Bilder nach `config/www/` kopieren (die Pfade müssen zu denen im YAML passen).
+6. Ein eigenes Dashboard anlegen, z. B. mit der URL `dashboard-grundriss`, und das YAML als **erste Karte** einfügen (eine `picture-elements`-Karte).
+7. In der Futureshock-Karte `plan: dashboard-grundriss` setzen.
+
+Sind die Bilder transparent, scheint der Seitenhintergrund durch.
+
 ## Lizenz
 
 [MIT](LICENSE). Originalwerk © 2026 Fabio Petriccione.
