@@ -762,3 +762,8 @@ test('the floor plan page switches between the 3D plan and the pictures', async 
   expect(asked.sort()).toEqual(['pics', 'three']);
   localStorage.removeItem('flatwhite-home');
 });
+
+test('the version shown in the appearance bar matches the package', async () => {
+  const { VERSION } = await import('../src/home');
+  expect(VERSION).toBe((await Bun.file('package.json').json()).version);
+});

@@ -642,6 +642,14 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .panel-item.on { background: #ffb845; color: #2a1d00; }
 .panel-item.warn { background: #ff5a4f; color: #fff; }
 @media (max-width: 760px) { .home { padding: 16px 14px 70px; } .home > .rail { bottom: 84px; right: 10px; } }
+/* With the page bar, short and long pages keep it at the same height (the sticky offset). */
+@media (max-width: 760px) { .home:has(.dock) { padding-bottom: 16px; } }
+@media (max-width: 480px) { .dock { gap: 0; } .nav-item { padding: 0 10px; font-size: 13px; } }
+.nav-item:focus-visible { outline-offset: -3px; }
+.fw-version { font-size: 11px; font-weight: 600; opacity: .6; text-align: center; align-self: center; }
+/* Racing green stays dark in light mode: light text on the backdrop, denser cards on top. */
+.home.bd-green.light .page-header, .home.bd-green.light .page-header :is(.date, h1, .summary, .clock) { color: #f6f3ea; }
+.home.bd-green.light:not(.contrast) { --fw-glass: rgba(255, 255, 255, .82); --fw-glass-strong: rgba(255, 255, 255, .9); --glass: var(--fw-glass); --glass-strong: var(--fw-glass-strong); }
 .bento > .plan-page { grid-column: 1 / -1; }
 .plan-switch { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
 .plan-switch button { min-height: 44px; min-width: 96px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--glass, rgba(127,127,127,.18)); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
