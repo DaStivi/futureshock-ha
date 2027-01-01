@@ -17,8 +17,7 @@ export function setPhotoBase(path?: string) {
 }
 
 export function photo(file: string) {
-  /* Local: the query skips a "not found" that a browser or proxy cached before the file was there. */
-  return `${base}/${file}?v=7`;
+  return `${base}/${file}`;
 }
 
 const probes = new Map<string, Promise<boolean>>();

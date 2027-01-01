@@ -551,7 +551,7 @@ describe('bindPhoto', async () => {
 describe('TV photo', async () => {
   const { FlatwhiteTvCard } = await import('../src/tv');
   test('seen before: the photo frame is laid out at once instead of the drawn panel', () => {
-    localStorage.setItem('flatwhite-photo-ratios', JSON.stringify({ '/local/futureshock-ha/photos/tv.webp?v=7': 1.6 }));
+    localStorage.setItem('flatwhite-photo-ratios', JSON.stringify({ '/local/futureshock-ha/photos/tv.webp': 1.6 }));
     const card = mount<any>(FlatwhiteTvCard);
     card.setConfig({ entity: 'media_player.tv' });
     document.body.append(card);
