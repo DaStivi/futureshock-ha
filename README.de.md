@@ -68,7 +68,9 @@ vacuum_battery: sensor.saugroboter_batterie
 vacuum_suction: select.saugroboter_saugkraft
 ```
 
-Die Seitenleiste unten (Übersicht, Grundriss, Sicherheit, Wartung) erscheint, sobald `plan` gesetzt ist. Zum Anordnen den Paletten-Knopf rechts unten öffnen.
+Die Seitenleiste unten erscheint, sobald eine Kachel `page: security` oder `page: maint` hat oder `plan` gesetzt ist.
+
+Ohne `todos` bekommt jede To-do-Liste aus Home Assistant eine Kachel (versteckte und ausgeschlossene nicht). `todos: []` zeigt keine. Zum Anordnen den Paletten-Knopf rechts unten öffnen.
 
 `ha_theme` merkt sich der Browser: Das Abschalten wirkt dort, sobald das Dashboard einmal neu geöffnet wurde.
 

@@ -68,7 +68,9 @@ vacuum_battery: sensor.vacuum_battery
 vacuum_suction: select.vacuum_suction
 ```
 
-The page bar (Overview, Floor plan, Security, Maintenance) appears when `plan` is set. To arrange cards, open the palette button at the bottom right.
+The page bar appears as soon as a panel has `page: security` or `page: maint`, or `plan` is set.
+
+Without `todos`, every to-do list in Home Assistant gets a card (hidden and excluded ones do not). `todos: []` shows none. To arrange cards, open the palette button at the bottom right.
 
 `ha_theme` is remembered per browser: turning it off takes effect there once the dashboard has been opened again.
 

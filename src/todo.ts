@@ -1,6 +1,11 @@
 /** Local: a to-do list card: add, tick off and bring back items of a todo.* entity. */
 import {el,icon,type Hass} from './types';
 import {t} from './i18n';
+/** The lists shown without `todos` in the config: every to-do entity that is not hidden or excluded. */
+export function findTodoLists(hass:{states:Record<string,any>;entities?:Record<string,any>},exclude:string[]=[]):{entity:string;name:string}[]{
+  return Object.keys(hass.states).filter(id=>id.startsWith('todo.')&&!exclude.includes(id)&&!hass.entities?.[id]?.hidden&&!hass.entities?.[id]?.entity_category)
+    .sort().map(entity=>({entity,name:String(hass.states[entity]?.attributes?.friendly_name||entity.slice(5))}));
+}
 import {validState} from './lamarzocco/state';
 interface Item {uid:string;summary:string;status:'needs_action'|'completed'}
 export class TodoList {

@@ -714,3 +714,19 @@ describe('Lights grouped by room', async () => {
     expect(root.querySelectorAll('.lights-section > .lights-grid .light-tile').length).toBe(4);
   });
 });
+
+describe('Page bar', async () => {
+  const { FlatwhiteHomeCard } = await import('../src/home');
+  const names = (config: any) => {
+    const card = mount<any>(FlatwhiteHomeCard);
+    card.setConfig({ discover: false, ...config });
+    card.hass = { states: {}, entities: {}, devices: {}, areas: {}, locale: { language: 'en' }, user: {}, themes: {}, callService: async () => {}, callWS: async () => ({}) };
+    document.body.append(card);
+    return [...card.shadowRoot.querySelectorAll('.nav-name')].map((e: any) => e.textContent);
+  };
+  test('pages follow the panels, without a floor plan', () => {
+    expect(names({ panels: [{ title: 'S', page: 'maint', items: [] }] })).toEqual(['Overview', 'Maintenance']);
+    expect(names({})).toEqual(['Overview']);
+    expect(names({ plan: 'x' })).toEqual(['Overview', 'Floor plan', 'Security', 'Maintenance']);
+  });
+});

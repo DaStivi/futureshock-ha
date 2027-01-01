@@ -13,3 +13,11 @@ describe('local additions', () => {
     expect(chargeState('tesla', s({ charging: 'off', plugged: 'off' }) as any)).toBe('disconnected');
   });
 });
+
+import { findTodoLists } from '../src/todo';
+describe('to-do discovery', () => {
+  test('skips hidden and excluded lists', () => {
+    const states = { 'todo.b': { attributes: { friendly_name: 'B' } }, 'todo.a': { attributes: {} }, 'todo.h': {}, 'todo.x': {}, 'light.a': {} };
+    expect(findTodoLists({ states, entities: { 'todo.h': { hidden: true } } }, ['todo.x'])).toEqual([{ entity: 'todo.a', name: 'a' }, { entity: 'todo.b', name: 'B' }]);
+  });
+});
