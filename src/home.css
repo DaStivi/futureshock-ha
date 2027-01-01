@@ -22,7 +22,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .backdrop { position: absolute; inset: 0; z-index: -1; background: #8d8a86; }
 .backdrop-view { position: sticky; top: 0; height: min(100dvh, 100%); overflow: hidden; }
 .backdrop-view > * { position: absolute; inset: 0; opacity: 0; }
-.home.bd-sky .bd-sky-layer, .home.bd-stone .bd-stone-layer, .home.bd-coffee .bd-coffee-layer { opacity: 1; }
+.home.bd-sky .bd-sky-layer, .home.bd-green .bd-sky-layer, .home.bd-custom .bd-sky-layer, .home.bd-stone .bd-stone-layer, .home.bd-coffee .bd-coffee-layer { opacity: 1; }
 .bd-sky-layer {
   background:
     radial-gradient(58% 64% at 12% 14%, var(--c1) 0%, transparent 70%),
@@ -699,3 +699,30 @@ main > :has(+ .dock) { margin-bottom: 30px; }
   .bento > flatwhite-weather-card { grid-column: span 4; }
   .bento > .todo-card { grid-column: span 2; }
 }
+/* Racing green and own colour. */
+.swatch-green { background: linear-gradient(160deg, #0f6b4a, #004225); }
+.swatch-custom { background: conic-gradient(#ff453a, #ff9f0a, #30d158, #0a84ff, #bf5af2, #ff453a); }
+.fw-color { bottom: 16px; right: 84px; max-width: calc(100vw - 100px); width: 300px; max-height: 80vh; overflow-y: auto; }
+.fw-color-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.fw-color-row input { width: 64px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.fw-color-chips { display: flex; gap: 10px; }
+.fw-arrange .fw-color-chip { width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.fw-arrange .fw-color-chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--primary-text-color, #12161d); }
+.theme-button[class*="vision-"][aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--fg); background: var(--raised); }
+/* Colour-blind mode: blue and orange instead of green and red, and warnings carry a sign, not only a colour. */
+.home.cvd .tone-green { --tone: #0072b2; }
+.home.cvd .tone-red { --tone: #d55e00; }
+.home { --fw-warn: #ff5a4f; }
+.home.cvd { --fw-warn: #b34700; }
+.home.cvd .panel-item.warn { background: var(--fw-warn); outline: 3px dashed var(--fg); outline-offset: -3px; }
+.home.cvd .panel-item.warn::before { content: '⚠ '; }
+.home.cvd .activity.tone-red { outline: 2px solid #d55e00; }
+/* High contrast: solid surfaces, clear edges, stronger text, everything a little larger.
+   The --fw-* values also reach the appliance cards inside (glass.css reads them). */
+.home.contrast.light { --fw-fg: #000; --fw-muted: #1c1c1c; --fw-glass: #fff; --fw-glass-strong: #fff; --fw-edge: #000; }
+.home.contrast.dark { --fw-fg: #fff; --fw-muted: #ececec; --fw-glass: #000; --fw-glass-strong: #141414; --fw-edge: #fff; }
+.home.contrast.light, .home.contrast.dark { --fg: var(--fw-fg); --muted: var(--fw-muted); --glass: var(--fw-glass); --glass-strong: var(--fw-glass-strong); }
+.home.contrast :is(.media-card, .rooms-card, .light-tile, .glance, .empty-room, .weather-compact, .activity, .dock, .rail, .panel-item) { outline: 2px solid var(--fw-edge); outline-offset: -2px; }
+.home.contrast .bento, .home.contrast .activities { zoom: 1.12; }
+.home.contrast.light, .home.contrast.dark { --slider: var(--fw-fg); --track: rgba(128, 128, 128, .35); }
+.home.contrast input[type=range] { box-shadow: 0 0 0 2px var(--fw-edge); }

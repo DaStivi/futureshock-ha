@@ -23,6 +23,8 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Die ganze Licht-Kachel schaltet; Musik-Player per Wischen wechseln
 - Optionales Farbthema für ganz Home Assistant
 - Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
+- Hintergrund Racing Green und eigene Farbe mit vorgeschlagener zweiter Farbe
+- Farbenblind-Modus (Blau und Orange, Warnungen mit Zeichen) und Modus mit hohem Kontrast
 
 ## Installation
 

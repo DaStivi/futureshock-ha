@@ -5,10 +5,10 @@
  */
 
 .light, .glass.light, .signature.light {
-  --fg: #12161d;
-  --muted: #434b58;
-  --glass: rgba(255, 255, 255, .46);
-  --glass-strong: rgba(255, 255, 255, .7);
+  --fg: var(--fw-fg, #12161d);
+  --muted: var(--fw-muted, #434b58);
+  --glass: var(--fw-glass, rgba(255, 255, 255, .46));
+  --glass-strong: var(--fw-glass-strong, rgba(255, 255, 255, .7));
   --well: rgba(255, 255, 255, .42);
   --well-hover: rgba(255, 255, 255, .62);
   --raised: rgba(255, 255, 255, .86);
@@ -47,10 +47,10 @@
 }
 
 .dark, .glass.dark, .signature.dark {
-  --fg: #faf3ec;
-  --muted: rgba(240, 226, 212, .72);
-  --glass: rgba(40, 29, 23, .5);
-  --glass-strong: rgba(66, 50, 41, .66);
+  --fg: var(--fw-fg, #faf3ec);
+  --muted: var(--fw-muted, rgba(240, 226, 212, .72));
+  --glass: var(--fw-glass, rgba(40, 29, 23, .5));
+  --glass-strong: var(--fw-glass-strong, rgba(66, 50, 41, .66));
   --well: rgba(255, 238, 220, .09);
   --well-hover: rgba(255, 238, 220, .16);
   --raised: rgba(255, 236, 216, .2);
