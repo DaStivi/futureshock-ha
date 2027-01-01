@@ -11,7 +11,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .home {
   position: relative;
   isolation: isolate;
-  min-height: calc(100dvh - 56px);
+  /* Home Assistant's header and, in the phone app, the status and gesture bars: what is left is one screen,
+   * so a short page such as the floor plan does not scroll. */
+  min-height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 28px;
