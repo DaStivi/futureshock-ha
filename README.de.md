@@ -24,6 +24,7 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Optionales Farbthema für ganz Home Assistant
 - Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
 - Hintergrund Racing Green und eigene Farbe mit vorgeschlagener zweiter Farbe
+- „Alle stoppen“ und „Alle stumm“ auf der Musikkarte; `also:` bei einem `media`-Eintrag zeigt die zweite Entität eines Lautsprechers (z. B. Alexa neben Music Assistant), solange dort etwas anderes läuft
 - Farbenblind-Modus (Blau und Orange, Warnungen mit Zeichen) und Modus mit hohem Kontrast
 
 ## Installation

@@ -730,3 +730,15 @@ describe('Page bar', async () => {
     expect(names({ plan: 'x' })).toEqual(['Overview', 'Floor plan', 'Security', 'Maintenance']);
   });
 });
+
+test('a speaker shows its second entity while that plays, and stop all reaches every speaker', async () => {
+  const { FlatwhiteHomeCard } = await import('../src/home');
+  const calls: string[] = [];
+  const card = mount<any>(FlatwhiteHomeCard);
+  card.setConfig({ discover: false, media: [{ entity: 'media_player.a', name: 'A', room: 'x', also: 'media_player.a2' }, { entity: 'media_player.b', name: 'B', room: 'x' }] });
+  const p = (title: string) => ({ state: 'playing', attributes: { media_title: title, supported_features: 16393, volume_level: 0.2 } });
+  card.hass = { states: { 'media_player.a': p('Radio'), 'media_player.a2': p('Song'), 'media_player.b': p('Other') }, callService: async (_d: string, s: string, data: any) => { calls.push(`${s} ${data.entity_id}`); } };
+  expect(card.shadowRoot.querySelector('.track-title').textContent).toBe('Song');
+  card.shadowRoot.querySelector('.fw-all-stop').click();
+  expect(calls).toEqual(['media_pause media_player.a', 'media_pause media_player.a2', 'media_pause media_player.b']);
+});
