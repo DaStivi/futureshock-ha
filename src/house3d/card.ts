@@ -25,7 +25,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 
 interface Device {entity:string;tag:HTMLButtonElement;text:HTMLSpanElement;anchor:THREE.Vector3;level:string;lamps:THREE.PointLight[];glow:THREE.MeshLambertMaterial[];floors:THREE.MeshLambertMaterial[];stamp:string}
 
+/** How long a hidden plan stays ready, so switching pages or views is instant. */
+const KEEP_MS=5*60_000;
+/** Unpacked plan files, kept while the page is open: a rebuilt dashboard does not have to fetch and unzip again. */
+const HOMES=new Map<string,{stamp:string;home:Home}>();
+const stampOf=(r:Response)=>`${r.headers.get('etag')??''}|${r.headers.get('last-modified')??''}`;
+
 export class Futureshock3dCard extends HTMLElement {
+  private release?:ReturnType<typeof setTimeout>;
   private root=this.attachShadow({mode:'open'});
   private config?:House3dConfig;private data?:Hass;
   private home?:Home;private built?:Built;private loading=0;
@@ -40,8 +47,19 @@ export class Futureshock3dCard extends HTMLElement {
     this.config=config;this.teardown();if(this.isConnected)void this.start();
   }
   set hass(value:Hass){this.data=value;this.states();}
-  connectedCallback(){if(this.config&&!this.renderer)void this.start();}
-  disconnectedCallback(){/* A rebuild of the surrounding dashboard moves the card; only a real removal frees it. */queueMicrotask(()=>{if(!this.isConnected)this.teardown();});}
+  connectedCallback(){
+    clearTimeout(this.release);
+    if(!this.config)return;
+    if(!this.renderer){void this.start();return;}
+    if(this.built){this.resize();void this.refresh();}
+  }
+  disconnectedCallback(){/* Moving between pages removes the card only for a while: keep the scene, free it later. */clearTimeout(this.release);this.release=setTimeout(()=>{if(!this.isConnected)this.teardown();},KEEP_MS);}
+  /** Loads the plan again if the file on the server is no longer the one shown. */
+  private async refresh(){
+    const file=this.config!.file;const cached=HOMES.get(file);if(!cached)return;
+    try{const r=await fetch(file,{method:'HEAD',cache:'no-cache'});if(!r.ok||stampOf(r)===cached.stamp||HOMES.get(file)!==cached)return;}catch{return;}
+    HOMES.delete(file);this.teardown();if(this.isConnected)void this.start();
+  }
 
   private text(){return (this.data?.locale?.language??navigator.language).startsWith('de')?TEXT.de:TEXT.en;}
   private teardown(){
@@ -59,11 +77,16 @@ export class Futureshock3dCard extends HTMLElement {
     const status=document.createElement('div');status.className='status';status.textContent=this.text().loading;
     box.append(status);this.root.replaceChildren(style,box);this.box=box;
     try{this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{status.textContent=this.text().nogl;return;}
+    const cached=HOMES.get(config.file);
     try{
-      const response=await fetch(config.file,{cache:'no-cache'});if(!response.ok)throw new Error(String(response.status));
-      const home=parseHome(new Uint8Array(await response.arrayBuffer()));
-      if(ticket!==this.loading)return;
-      this.home=home;
+      if(cached)this.home=cached.home;
+      else{
+        const response=await fetch(config.file,{cache:'no-cache'});if(!response.ok)throw new Error(String(response.status));
+        const home=parseHome(new Uint8Array(await response.arrayBuffer()));
+        HOMES.set(config.file,{stamp:stampOf(response),home});
+        if(ticket!==this.loading)return;
+        this.home=home;
+      }
     }catch{if(ticket===this.loading)status.textContent=this.text().failed;return;}
     status.remove();
     const renderer=this.renderer!;renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -77,6 +100,7 @@ export class Futureshock3dCard extends HTMLElement {
     this.controls.addEventListener('change',()=>this.draw());
     this.connect();this.bar();this.view(false);this.show();
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(box);this.resize();this.states();
+    if(cached)void this.refresh();
   }
 
   private resize(){
