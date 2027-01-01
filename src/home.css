@@ -656,7 +656,7 @@ main > :has(+ .dock) { margin-bottom: 30px; }
   .bento.bento.bento > .fw-break { grid-column: 1 / -1; }
 }
 .bento.bento.bento > .fw-break { grid-column: 1 / -1; }
-.fw-arrange { position: fixed; left: 12px; bottom: 90px; z-index: 20; width: min(440px, calc(100vw - 24px)); max-height: 62vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-background-color, #fff); color: var(--primary-text-color, #12161d); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.fw-arrange { position: fixed; right: 12px; bottom: 90px; z-index: 20; width: min(440px, calc(100vw - 24px)); max-height: 62vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-background-color, #fff); color: var(--primary-text-color, #12161d); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
 .fw-arrange-head { display: flex; justify-content: space-between; align-items: center; } .fw-arrange-head h2 { margin: 0; font-size: 18px; }
 .fw-arrange-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .fw-arrange-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--divider-color, #ddd); }
