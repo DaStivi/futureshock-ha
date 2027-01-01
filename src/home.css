@@ -644,6 +644,9 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 @media (max-width: 760px) { .home { padding: 16px 14px 70px; } .home > .rail { bottom: 84px; right: 10px; } }
 /* With the page bar, short and long pages keep it at the same height (the sticky offset). */
 @media (max-width: 760px) { .home:has(.dock) { padding-bottom: 16px; } }
+/* On phones the page bar can scroll sideways. Its rim and shine are drawn inside the scrolled area and would
+ * slide away with the buttons, so they are left out there; the inset shadow keeps the edge. */
+@media (max-width: 760px) { .dock::before, .dock::after { display: none; } }
 @media (max-width: 480px) { .dock { gap: 0; } .nav-item { padding: 0 10px; font-size: 13px; } }
 .nav-item:focus-visible { outline-offset: -3px; }
 .fw-version { font-size: 11px; font-weight: 600; opacity: .6; text-align: center; align-self: center; }
