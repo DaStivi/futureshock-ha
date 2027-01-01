@@ -39,9 +39,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/futureshock-home.js --clobber
+            gh release upload "$TAG" dist/futureshock-home.js dist/futureshock-3d.js --clobber
           else
             # A version with a "-" (1.5.0-beta.2) is a pre-release: HACS only offers it with "Show beta versions" on.
             PRE=""; case "$TAG" in *-*) PRE="--prerelease";; esac
-            gh release create "$TAG" dist/futureshock-home.js --title "Futureshock ${TAG#v}" --generate-notes $PRE
+            gh release create "$TAG" dist/futureshock-home.js dist/futureshock-3d.js --title "Futureshock ${TAG#v}" --generate-notes $PRE
           fi

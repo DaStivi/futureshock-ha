@@ -103,3 +103,17 @@ Sind die Bilder transparent, scheint der Seitenhintergrund durch.
 ## Lizenz
 
 [MIT](LICENSE). Originalwerk © 2026 Fabio Petriccione.
+
+## 3D-Plan (`futureshock-3d-card`)
+Eine zweite, eigene Datei (`futureshock-3d.js`), die dein Zuhause direkt aus einer gespeicherten Sweet-Home-3D-Datei zeigt: Wände, Türen, Fenster, Böden und Möbel, mit Maus oder Finger drehbar, nach Etagen, mit abgesenkten Wänden.
+
+Gib einer Lampe oder einem anderen Objekt in Sweet Home 3D die Entitäts-ID als Namen (`light.kueche`) oder ordne Namen über `entities` zu. Lampen leuchten mit Helligkeit und Farbe; Tippen schaltet, langes Drücken öffnet die Details.
+
+```yaml
+type: custom:futureshock-3d-card
+file: /local/plan-schwer-zu-erraten.sh3d
+height: calc(100vh - 80px)
+entities:
+  Stehlampe: light.stehlampe
+```
+Dateien unter `/local` sind ohne Anmeldung abrufbar, gib dem Plan daher einen schwer zu erratenden Namen. Die Darstellung nutzt [three.js](https://threejs.org) (MIT) und [fflate](https://github.com/101arrowz/fflate) (MIT).
