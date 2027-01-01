@@ -628,3 +628,60 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 
 .card-room input[type=checkbox] { width:20px; height:20px; margin:6px; accent-color:var(--primary); }
 .card-grouping { min-height:44px; }
+
+/* ---------- Local: appearance rail as a corner button, extra panels ---------- */
+.home { grid-template-columns: minmax(0, 1fr); padding-left: 32px; }
+.home > .rail { position: fixed; right: 16px; bottom: 16px; top: auto; z-index: 6; flex-direction: column-reverse; gap: 10px; padding: 6px; }
+.home > .rail:not(.open) > :not(.rail-toggle) { display: none; }
+.bento > .panel-card { order: 5; height: auto; align-self: start; }
+.panel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.panel-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 0; border-radius: 18px; background: #ffffff55; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.panel-value { font-size: 20px; font-weight: 700; }
+.panel-value:empty { display: none; }
+.panel-name { font-size: 12px; opacity: .75; }
+.panel-item.on { background: #ffb845; color: #2a1d00; }
+.panel-item.warn { background: #ff5a4f; color: #fff; }
+@media (max-width: 760px) { .home { padding: 16px 14px 70px; } .home > .rail { bottom: 84px; right: 10px; } }
+.bento > .plan-page { grid-column: 1 / -1; }
+.plan-status { text-align: center; opacity: .7; }
+.plan-page { --ha-card-background: transparent; --card-background-color: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0px; }
+.light-tile { cursor: pointer; }
+.panel-card.media-card { min-height: 0; height: auto; align-self: start; }
+.bento[data-arranged] { grid-auto-flow: row; }
+.bento[data-arranged] > .rooms-card { height: auto; min-height: 0; }
+.bento > .fw-break { grid-column: 1 / -1; height: 0; margin-bottom: -20px; }
+@container (min-width: 681px) {
+  .bento.bento.bento > [data-w="4"] { grid-column: span 4; } .bento.bento.bento > [data-w="6"] { grid-column: span 6; }
+  .bento.bento.bento > [data-w="8"] { grid-column: span 8; } .bento.bento.bento > [data-w="12"] { grid-column: 1 / -1; }
+  .bento.bento.bento > .fw-break { grid-column: 1 / -1; }
+}
+.bento.bento.bento > .fw-break { grid-column: 1 / -1; }
+.fw-arrange { position: fixed; left: 12px; bottom: 90px; z-index: 20; width: min(440px, calc(100vw - 24px)); max-height: 62vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-background-color, #fff); color: var(--primary-text-color, #12161d); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.fw-arrange-head { display: flex; justify-content: space-between; align-items: center; } .fw-arrange-head h2 { margin: 0; font-size: 18px; }
+.fw-arrange-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.fw-arrange-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--divider-color, #ddd); }
+.fw-arrange-name { flex: 1 1 100%; font-weight: 600; }
+.fw-arrange button, .fw-arrange select { min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(127, 127, 127, .18); color: inherit; font: inherit; cursor: pointer; }
+.fw-arrange select option { color: #12161d; background: #fff; }
+.fw-arrange button[aria-pressed="true"] { background: var(--primary-color, #8a5a2b); color: var(--text-primary-color, #fff); }
+.bento > .todo-card { order: 5; height: auto; align-self: start; min-height: 0; grid-column: span 6; }
+.todo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .todo-head h2 { margin: 0; } .todo-count { opacity: .7; font-size: 13px; }
+.todo-form { display: flex; gap: 8px; margin: 12px 0 8px; }
+.todo-form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: inherit; font: inherit; font-size: 16px; }
+.todo-form button { min-width: 48px; min-height: 48px; border: 0; border-radius: 16px; background: var(--active); color: var(--active-fg); cursor: pointer; }
+.todo-items { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.todo-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 4px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.todo-item span { overflow-wrap: anywhere; }
+.todo-item[aria-checked="true"] span { text-decoration: line-through; opacity: .6; }
+.todo-done summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; opacity: .7; }
+.todo-error { color: var(--danger); margin: 4px 0; }
+@container (max-width: 680px) { .bento.bento > .todo-card { grid-column: 1 / -1; } }
+.fw-gauges { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 12px 0; }
+.fw-gauge { flex: 1 1 200px; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border: 0; border-radius: 22px; background: var(--well); color: inherit; font: inherit; cursor: pointer; }
+.fw-gauge svg { width: 100%; }
+.g-track, .g-arc { fill: none; stroke-width: 14; stroke-linecap: round; } .g-track { stroke: var(--track); }
+.g-arc { stroke: var(--active); transition: stroke-dasharray .8s ease; }
+.g-tick { stroke: currentColor; stroke-width: 1.5; opacity: .4; }
+.g-needle { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; transform-origin: 100px 100px; transition: transform .8s cubic-bezier(.3,1.2,.5,1); }
+.g-hub { fill: currentColor; }
+.g-value { font-size: 22px; font-weight: 700; } .g-name { font-size: 13px; } .g-scale { font-size: 12px; opacity: .6; }

@@ -141,3 +141,6 @@ h3 { margin: 0; font-size: 14px; font-weight: 650; }
 .bars i { flex: 1; height: 4px; border-radius: 999px; background: var(--track); transition: background-color .25s ease; }
 .bars i.on { background: var(--active); box-shadow: 0 0 6px -1px var(--glow); }
 .settings[hidden], .setting[hidden] { display: none; }
+
+.vacuum .map[hidden], .vacuum .modes[hidden], .vacuum .rooms-head[hidden] { display: none !important; }
+.vacuum:has(.map[hidden]) { grid-template-rows: none; align-content: start; min-height: 0; height: auto; }

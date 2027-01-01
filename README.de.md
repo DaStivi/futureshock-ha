@@ -1,0 +1,81 @@
+# Futureshock
+
+[English](README.md) | **Deutsch**
+
+Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabio Petriccione (MIT), einer Dashboard-Karte für Home Assistant. Futureshock ergänzt eine deutsche Oberfläche sowie weitere Seiten und Kacheln. Es gehört nicht zum Originalprojekt.
+
+![Übersicht](docs/futureshock/overview-de.png)
+
+| Wartung | Sicherheit | Kacheln anordnen |
+|---|---|---|
+| ![Wartung](docs/futureshock/maintenance-de.png) | ![Sicherheit](docs/futureshock/security-de.png) | ![Kacheln anordnen](docs/futureshock/arrange-de.png) |
+
+<sub>Alle Bildschirmfotos zeigen erfundene Testdaten.</sub>
+
+## Was ist anders
+
+- Deutsche Oberfläche, zusätzlich zu Englisch, Französisch und Niederländisch (folgt der Sprache von Home Assistant)
+- Seiten für Grundriss, Sicherheit und Wartung
+- Kacheln mit Sensorwerten, Schaltern, Links, Rauchmeldern, Updates und Zeigerinstrumenten
+- To-do- und Einkaufslisten: eintragen und abhaken
+- Kacheln anordnen: Reihenfolge, Breite und neue Zeilen, pro Benutzer gespeichert
+- Warnungen unter „Gerade aktiv“
+- Die ganze Licht-Kachel schaltet; Musik-Player per Wischen wechseln
+- Optionales Farbthema für ganz Home Assistant
+
+## Installation
+
+**HACS** (braucht ein veröffentlichtes Release in diesem Repository): HACS → ⋮ → Benutzerdefinierte Repositories → `https://github.com/DaStivi/futureshock-ha`, Typ *Dashboard* → *Futureshock* herunterladen.
+
+**Von Hand:**
+
+1. Mit [Bun](https://bun.sh) bauen: `bun install && bun run build`
+2. `dist/futureshock-home.js` nach `config/www/` kopieren
+3. Einstellungen → Dashboards → ⋮ → Ressourcen → `/local/futureshock-home.js` als *JavaScript-Modul* hinzufügen
+4. Die Karte `custom:futureshock-home-card` in eine Ansicht vom Typ *Panel* setzen
+
+Flatwhite und Futureshock nicht gleichzeitig laden.
+
+Eigene Produktfotos gehören nach `config/www/futureshock-ha/photos/`.
+
+## Neue Optionen in diesem Fork
+
+```yaml
+type: custom:futureshock-home-card
+plan: dashboard-wohnung          # url_path eines Dashboards; dessen erste Karte ist der Grundriss
+camera_light: light.terrasse     # Knopf "Flutlicht" im Kamerabild
+ha_theme: false                  # true färbt auch Seitenleiste und andere HA-Seiten ein
+todos:
+  - { entity: todo.einkaufsliste, name: Einkaufsliste }
+panels:
+  - title: Internet
+    page: maint                  # maint = Wartung, security = Sicherheit, ohne = Übersicht
+    gauges:
+      - { name: Download, entity: sensor.download_kbs, max: sensor.download_max_kbit }
+    items:
+      - { name: Home Assistant, entity: sensor.ha_installiert, latest: sensor.ha_neueste }
+  - title: Rauchmelder
+    page: maint
+    items:
+      - { name: Flur, entity: sensor.melder_batterie, alarm: binary_sensor.melder_alarm, life: binary_sensor.melder_ende }
+  - title: Türen
+    page: security
+    items:
+      - { name: Haustür, entity: binary_sensor.haustuer, labels: { "on": Offen, "off": Zu }, bad: "on" }
+alerts:
+  - { entity: sensor.co2, name: CO2 Wohnzimmer, above: 1200 }
+vacuum_battery: sensor.saugroboter_batterie
+vacuum_suction: select.saugroboter_saugkraft
+```
+
+Die Seitenleiste unten (Übersicht, Grundriss, Sicherheit, Wartung) erscheint, sobald `plan` gesetzt ist. Zum Anordnen den Paletten-Knopf rechts unten öffnen.
+
+`ha_theme` merkt sich der Browser: Das Abschalten wirkt dort, sobald das Dashboard einmal neu geöffnet wurde.
+
+Die Zeigerinstrumente erwarten die Datenrate in kB/s und die Leitungsrate in kbit/s.
+
+Alle übrigen Optionen stammen von Flatwhite: siehe [Original-Dokumentation](docs/FLATWHITE.md) (englisch).
+
+## Lizenz
+
+[MIT](LICENSE). Originalwerk © 2026 Fabio Petriccione.

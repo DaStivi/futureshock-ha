@@ -80,6 +80,9 @@ export type ChargeState = 'charging' | 'complete' | 'stopped' | 'disconnected' |
 export function chargeState(make: CarMake, state: (key: CarKey) => string | undefined, level?: number, limit?: number): ChargeState {
   if (make === 'tesla') {
     const c = (state('charging') ?? '').toLowerCase();
+    // tesla_custom reports charging as a binary sensor.
+    if (c === 'on') return 'charging';
+    if (c === 'off') return state('plugged') === 'off' ? 'disconnected' : state('plugged') === 'on' ? 'stopped' : '';
     return c === 'charging' || c === 'starting' ? 'charging' : c === 'complete' ? 'complete' : c === 'stopped' ? 'stopped'
       : c === 'disconnected' || c === 'no_power' ? 'disconnected' : '';
   }
@@ -395,7 +398,7 @@ export class FlatwhiteTeslaCard extends HTMLElement {
       this.data?.states[this.eid('status')]?.state === 'on'
         ? { id: 'utility', label: 'Flash', glyph: 'mdi:car-light-high', run: press('flash') }
         : { id: 'utility', label: 'Wake', glyph: 'mdi:power-sleep', run: press('wake') },
-    ];
+    ].filter((a) => { const key = a.id === 'utility' ? 'flash' : a.id as CarKey; return !this.config.entities || !!this.data?.states[this.eid(key)]; });
   }
 
   private async press(action: Action) {

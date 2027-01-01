@@ -1,3 +1,4 @@
+import {installHaTheme} from './ha-theme';
 import {installLanguageControl, onLanguageChange, t} from './i18n';
 import {FlatwhiteCoffeeCard} from './coffee';
 import {FlatwhiteHomeCard} from './home';
@@ -22,6 +23,8 @@ if(!customElements.get('flatwhite-energy-card'))customElements.define('flatwhite
 if(!customElements.get('flatwhite-camera-card'))customElements.define('flatwhite-camera-card',FlatwhiteCameraCard);
 if(!customElements.get('flatwhite-weather-card'))customElements.define('flatwhite-weather-card',FlatwhiteWeatherCard);
 if(!customElements.get('flatwhite-home-card'))customElements.define('flatwhite-home-card',FlatwhiteHomeCard);
+/* Local: the card's new name; the old one stays so existing dashboards keep working. */
+if(!customElements.get('futureshock-home-card'))customElements.define('futureshock-home-card',class extends FlatwhiteHomeCard{});
 const registry=(window as any).customCards||((window as any).customCards=[]);
 if(!registry.some((c:any)=>c.type==='flatwhite-coffee-card'))registry.push({type:'flatwhite-coffee-card',name:'La Marzocco',description:'Micra, original Mini and Mini R. Real finishes and machine controls.',preview:true});
 if(!registry.some((c:any)=>c.type==='flatwhite-tesla-card'))registry.push({type:'flatwhite-tesla-card',name:'Tesla',description:'Battery, range, charging, lock, sentry, climate and quick actions for a Tesla Fleet car.',preview:false});
@@ -33,7 +36,7 @@ if(!registry.some((c:any)=>c.type==='flatwhite-network-card'))registry.push({typ
 if(!registry.some((c:any)=>c.type==='flatwhite-energy-card'))registry.push({type:'flatwhite-energy-card',name:'Electricity',description:'Your meter\'s latest day, hour by hour by rate, the week and the month.',preview:false});
 if(!registry.some((c:any)=>c.type==='flatwhite-camera-card'))registry.push({type:'flatwhite-camera-card',name:'Camera',description:'A calm live view; for Tapo cameras also privacy, pan / tilt, saved positions and what to detect.',preview:false});
 if(!registry.some((c:any)=>c.type==='flatwhite-weather-card'))registry.push({type:'flatwhite-weather-card',name:'Weather',description:'Now, the next hours and the week as temperature-range bars.',preview:false});
-if(!registry.some((c:any)=>c.type==='flatwhite-home-card'))registry.push({type:'flatwhite-home-card',name:'Flatwhite Home',description:'A personal Home Assistant dashboard with rooms, lights, listening and coffee.',preview:false});
+if(!registry.some((c:any)=>c.type==='futureshock-home-card'))registry.push({type:'futureshock-home-card',name:'Futureshock Home',description:'A personal Home Assistant dashboard with rooms, lights, listening and coffee.',preview:false});
 
 // Optional manual language override: window.flatwhiteSetLanguage('fr'|'nl'|'en'|'auto').
 const descriptions = registry.filter((c: any) => c.type?.startsWith('flatwhite-')).map((c: any) => ({ card: c, name: c.name, description: c.description }));
@@ -46,3 +49,4 @@ const translateDescriptions = () => {
 translateDescriptions();
 onLanguageChange(translateDescriptions);
 installLanguageControl();
+installHaTheme();

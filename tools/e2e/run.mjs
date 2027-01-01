@@ -9,7 +9,7 @@ import { serve } from './server.mjs';
 const output = resolve(process.env.E2E_OUTPUT || 'artifacts/e2e');
 await mkdir(output, { recursive: true });
 for (const name of await readdir(output)) if (/^failure-\d+-\d+\.png$/.test(name)) await unlink(resolve(output, name));
-const bundle = process.env.E2E_BUNDLE || '/dist/flatwhite-home.js';
+const bundle = process.env.E2E_BUNDLE || '/dist/futureshock-home.js';
 const bundleQuery = `&bundle=${encodeURIComponent(bundle)}`;
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const bundleSha256 = createHash('sha256').update(await readFile(resolve('.' + bundle))).digest('hex');

@@ -4,12 +4,12 @@ import type { Hass } from './types';
  * Product photos are not shipped with Flatwhite (they belong to their brands).
  * Drop your own into Home Assistant's www folder and the cards pick them up:
  *
- *   config/www/flatwhite-home/photos/  →  served at /local/flatwhite-home/photos/
+ *   config/www/futureshock-ha/photos/  →  served at /local/futureshock-ha/photos/
  *
  * See the README for the file names. Any photo that is missing simply isn't shown,
  * and the card falls back to an icon or a drawn shape.
  */
-let base = '/local/flatwhite-home/photos';
+let base = '/local/futureshock-ha/photos';
 
 /** Override the folder (the `photos:` option of the Flatwhite Home card). */
 export function setPhotoBase(path?: string) {
@@ -17,7 +17,8 @@ export function setPhotoBase(path?: string) {
 }
 
 export function photo(file: string) {
-  return `${base}/${file}`;
+  /* Local: the query skips a "not found" that a browser or proxy cached before the file was there. */
+  return `${base}/${file}?v=7`;
 }
 
 const probes = new Map<string, Promise<boolean>>();

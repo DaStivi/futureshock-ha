@@ -6,7 +6,7 @@ if (params.has('nolens')) {
 customElements.define('ha-card', class extends HTMLElement {});
 const {HarnessIcon}=await import('./icons.js');
 customElements.define('ha-icon', HarnessIcon);
-await import(params.get('bundle') || '/dist/flatwhite-home.js');
+await import(params.get('bundle') || '/dist/futureshock-home.js');
 const states = {}, entities = {}, devices = {};
 const areas = Object.fromEntries(['living', 'kitchen', 'garage'].map((id, i) => [id, { area_id: id, name: ['Living room', 'Kitchen', 'Garage'][i] }]));
 function add(id, state, attributes = {}, registry = {}) {

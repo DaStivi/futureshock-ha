@@ -14,6 +14,9 @@ export interface VacuumConfig {
   type?: string;
   entity: string;
   name?: string;
+  /** Other integrations (Roborock, Xiaomi): explicit battery sensor and suction select. */
+  battery?: string;
+  suction?: string;
 }
 
 interface Room { id: number; name: string; icon?: string }
@@ -219,12 +222,18 @@ export class FlatwhiteVacuumCard extends HTMLElement {
 
   private settingButtons = new Map<string, HTMLButtonElement>();
 
+  private suctionSelect(key: string): (Entity & { entity_id?: string }) | undefined {
+    const own = key === 'suction_level' ? this.config.suction : undefined;
+    const ent = own ? this.data?.states[own] : this.e('select', key);
+    return ent && own ? { ...ent, entity_id: own } : ent;
+  }
+
   private stepSetting(key: string) {
-    const ent = this.e('select', key);
+    const ent = this.suctionSelect(key);
     const opts: string[] = (ent?.attributes.options ?? []).filter((o: string) => o !== 'unavailable');
     if (!ent || !opts.length) return;
     const next = opts[(opts.indexOf(ent.state) + 1) % opts.length];
-    return this.call('select', 'select_option', { entity_id: `select.${this.object}_${key}`, option: next });
+    return this.call('select', 'select_option', { entity_id: ent.entity_id ?? `select.${this.object}_${key}`, option: next });
   }
 
   private setMode(value: string) {
@@ -334,7 +343,7 @@ export class FlatwhiteVacuumCard extends HTMLElement {
     const n = this.nodes;
     const vac = this.e('vacuum');
     const state = vac?.state ?? 'unavailable';
-    const battery = Number.parseFloat(this.e('sensor', 'battery_level')?.state ?? vac?.attributes.battery_level ?? '');
+    const battery = Number.parseFloat((this.config.battery ? this.data.states[this.config.battery]?.state : this.e('sensor', 'battery_level')?.state) ?? vac?.attributes.battery_level ?? '');
     const charging = this.e('binary_sensor', 'charging_state')?.state === 'on';
     const current = this.e('sensor', 'current_room')?.state ?? '';
     const running = state === 'cleaning' || state === 'returning';
@@ -353,6 +362,10 @@ export class FlatwhiteVacuumCard extends HTMLElement {
     if (src !== this.mapSrc) { this.mapSrc = src; (n.map as HTMLImageElement).src = src || ''; }
     n.map.hidden = !src;
     n.mapEmpty.hidden = !!src;
+    // Without the Dreame map there is nothing to show or pick.
+    n.mapBox.hidden = !src;
+    n.roomsHint.parentElement!.hidden = !src;
+    n.modes.hidden = !this.e('select', 'cleaning_mode');
 
     const area = this.e('sensor', 'cleaned_area')?.state;
     const time = this.e('sensor', 'cleaning_time')?.state;
@@ -379,7 +392,7 @@ export class FlatwhiteVacuumCard extends HTMLElement {
     const mops = mode !== 'sweeping';
     for (const st of SETTINGS) {
       const b = this.settingButtons.get(st.key)!;
-      const ent = this.e('select', st.key);
+      const ent = this.suctionSelect(st.key);
       const opts: string[] = (ent?.attributes.options ?? []).filter((o: string) => o !== 'unavailable');
       const i = opts.indexOf(ent?.state ?? '');
       const relevant = st.key === 'suction_level' ? sweeps : st.key === 'mop_pad_humidity' ? mops : true;

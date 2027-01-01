@@ -1,5 +1,6 @@
 import { extraFrench, translatePattern } from './fr';
 import { extraDutch, translateDutchPattern } from './nl';
+import { toGerman } from './de';
 /**
  * Lightweight UI localisation. Home Assistant's document language is preferred; browser language
  * is the fallback. A user override can be set with localStorage key `flatwhite-language` (fr/nl/en/auto).
@@ -53,19 +54,19 @@ export function setLocale(locale?: string) {
   }
 }
 // Read once: flatwhiteSetLanguage reloads the page, and t() runs on every label update.
-function readOverride(): 'fr'|'nl'|'en'|'auto' {
-  try { const v=localStorage.getItem('flatwhite-language'); if(v==='fr'||v==='nl'||v==='en') return v; } catch {}
+function readOverride(): 'fr'|'nl'|'de'|'en'|'auto' {
+  try { const v=localStorage.getItem('flatwhite-language'); if(v==='fr'||v==='nl'||v==='de'||v==='en') return v; } catch {}
   return 'auto';
 }
 let override = readOverride();
-function storedOverride(): 'fr'|'nl'|'en'|'auto' { return override; }
+function storedOverride(): 'fr'|'nl'|'de'|'en'|'auto' { return override; }
 /** Re-reads the saved override. Only tests need this; the page reloads when it changes. */
 export function reloadOverride() { override = readOverride(); }
-export function language(): 'fr'|'nl'|'en' {
+export function language(): 'fr'|'nl'|'de'|'en' {
   const o=storedOverride();
   if(o!=='auto') return o;
   const lang=(homeAssistantLocale || document.documentElement.lang || navigator.language || 'en').toLowerCase();
-  return lang.startsWith('fr') ? 'fr' : lang.startsWith('nl') ? 'nl' : 'en';
+  return lang.startsWith('fr') ? 'fr' : lang.startsWith('nl') ? 'nl' : lang.startsWith('de') ? 'de' : 'en';
 }
 /** The locale for dates and numbers. A language override keeps the regional variant when it matches (en-GB stays en-GB). */
 export function uiLocale(locale?: string): string {
@@ -96,7 +97,7 @@ function toDutch(value: string): string {
 }
 export function t(value: string): string {
   const lang = language();
-  return lang === 'fr' ? toFrench(value) : lang === 'nl' ? toDutch(value) : value;
+  return lang === 'fr' ? toFrench(value) : lang === 'nl' ? toDutch(value) : lang === 'de' ? toGerman(value) : value;
 }
 
 // Static labels can be created before Home Assistant supplies its locale.
@@ -107,7 +108,7 @@ const cleanup = new FinalizationRegistry<Binding>(binding => bindings.delete(bin
 export function bindTranslation(node: Element, source: string, attribute?: string) {
   const rendered = t(source);
   // Names, numbers and anything else with no translation never change language: no need to track them.
-  if (!byNode.has(node) && toFrench(source) === source && toDutch(source) === source) {
+  if (!byNode.has(node) && toFrench(source) === source && toDutch(source) === source && toGerman(source) === source) {
     if (attribute) { if (node.getAttribute(attribute) !== rendered) node.setAttribute(attribute, rendered); }
     else if (node.textContent !== rendered) node.textContent = rendered;
     return rendered;
@@ -144,7 +145,7 @@ function refreshBindings() {
   }
 }
 export function installLanguageControl() {
-  (window as any).flatwhiteSetLanguage = (lang: 'fr'|'nl'|'en'|'auto') => {
+  (window as any).flatwhiteSetLanguage = (lang: 'fr'|'nl'|'de'|'en'|'auto') => {
     try { if(lang==='auto') localStorage.removeItem('flatwhite-language'); else localStorage.setItem('flatwhite-language',lang); } catch {}
     window.location.reload();
   };

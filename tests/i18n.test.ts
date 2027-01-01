@@ -116,8 +116,8 @@ describe('Dutch translations', () => {
     reloadOverride();
     expect(language()).toBe('en');
     setLocale('de-DE');
-    expect(language()).toBe('en');
-    expect(t('Room lights')).toBe('Room lights');
+    expect(language()).toBe('de');
+    expect(t('Nothing playing')).toBe('Keine Wiedergabe');
   });
   test('translates Dutch messages with values and preserves names', () => {
     setLocale('nl-NL');

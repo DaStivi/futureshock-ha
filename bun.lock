@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "flatwhite-ha",
+      "name": "futureshock-ha",
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
         "@mdi/js": "^7.4.47",
