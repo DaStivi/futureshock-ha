@@ -126,6 +126,7 @@ Name a lamp or any piece in Sweet Home 3D after its entity ID (`light.kitchen`),
 type: custom:futureshock-3d-card
 file: /local/plan-some-hard-to-guess-name.sh3d
 height: calc(100vh - 80px)
+# background: '#1d1f27'   # default: transparent
 entities:
   Floor lamp: light.floor_lamp
 ```
@@ -255,6 +256,7 @@ Gib einer Lampe oder einem anderen Objekt in Sweet Home 3D die Entitäts-ID als 
 type: custom:futureshock-3d-card
 file: /local/plan-schwer-zu-erraten.sh3d
 height: calc(100vh - 80px)
+# background: '#1d1f27'   # Standard: durchsichtig
 entities:
   Stehlampe: light.stehlampe
 ```

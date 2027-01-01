@@ -5,14 +5,15 @@ import {build,dispose,type Built} from './scene';
 import {parseHome,entityOf,inPolygon,type Home} from './sh3d';
 
 export interface House3dConfig {type?:string;file:string;height?:string;/** Name of a piece in Sweet Home 3D → entity ID, for pieces not named by their entity. */entities?:Record<string,string>;
-  /** Height of the walls in cm while they are lowered. */wall_cut?:number}
+  /** Height of the walls in cm while they are lowered. */wall_cut?:number;
+  /** Any CSS background behind the model; without it the dashboard shows through. */background?:string}
 type Hass={states:Record<string,{state:string;attributes:Record<string,any>}>;locale?:{language?:string};callService:(d:string,s:string,data:Record<string,unknown>)=>Promise<unknown>};
 const TEXT={en:{all:'All',low:'Low walls',reset:'Reset view',top:'Top view',loading:'Loading the 3D plan…',failed:'The 3D plan could not be loaded. Check `file`.',nogl:'This device cannot show 3D (WebGL is off).'},
   de:{all:'Alle',low:'Wände niedrig',reset:'Ansicht zurücksetzen',top:'Von oben',loading:'3D-Plan wird geladen …',failed:'Der 3D-Plan konnte nicht geladen werden. Prüfe `file`.',nogl:'Dieses Gerät kann kein 3D anzeigen (WebGL ist aus).'}};
 const ICONS:Record<string,string>={light:'mdi:lightbulb',switch:'mdi:toggle-switch',input_boolean:'mdi:toggle-switch',fan:'mdi:fan',cover:'mdi:window-shutter',climate:'mdi:thermostat',media_player:'mdi:speaker',lock:'mdi:lock',camera:'mdi:cctv',vacuum:'mdi:robot-vacuum',binary_sensor:'mdi:motion-sensor',sensor:'mdi:gauge'};
 const TOGGLE=['light','switch','input_boolean','fan'];
 const ON=['on','open','unlocked','playing','cleaning','heat','cool','heat_cool','auto'];
-const CSS=`:host{display:block}.box{position:relative;overflow:hidden;border-radius:var(--ha-card-border-radius,22px);background:linear-gradient(165deg,#2a2d38,#15161c);min-height:360px}
+const CSS=`:host{display:block}.box{position:relative;overflow:hidden;border-radius:var(--ha-card-border-radius,22px);background:var(--fs3d-background,transparent);min-height:360px}
 canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .bar{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 24px)}
 .bar button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(20,20,26,.72);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
@@ -20,7 +21,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:40px;height:40px;padding:0 8px;justify-content:center;border:2px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(20,20,26,.78);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;touch-action:none}
 .tag.on{background:#ffb648;border-color:#fff;color:#2b1a02}.tag.off-line{opacity:.45}
-.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font:600 16px system-ui,sans-serif;pointer-events:none}`;
+.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg,var(--primary-text-color,#fff));font:600 16px system-ui,sans-serif;pointer-events:none}`;
 
 interface Device {entity:string;tag:HTMLButtonElement;text:HTMLSpanElement;anchor:THREE.Vector3;level:string;lamps:THREE.PointLight[];glow:THREE.MeshLambertMaterial[];floors:THREE.MeshLambertMaterial[];stamp:string}
 
@@ -54,7 +55,7 @@ export class Futureshock3dCard extends HTMLElement {
   private async start(){
     const config=this.config!;const ticket=++this.loading;
     const style=document.createElement('style');style.textContent=CSS;
-    const box=document.createElement('div');box.className='box';box.style.height=config.height||'calc(100vh - 200px)';
+    const box=document.createElement('div');box.className='box';box.style.height=config.height||'calc(100vh - 200px)';if(config.background)box.style.background=config.background;
     const status=document.createElement('div');status.className='status';status.textContent=this.text().loading;
     box.append(status);this.root.replaceChildren(style,box);this.box=box;
     try{this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{status.textContent=this.text().nogl;return;}
