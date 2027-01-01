@@ -435,7 +435,7 @@ export const extraDutch: Record<string, string> = {
   'heating target': 'Gewenste verwarmingstemperatuur',
   'unknown error': 'onbekende fout',
   'car.device must be a Home Assistant device ID': 'car.device moet een Home Assistant-apparaat-ID zijn',
-  'effects must be "reduced" when set': 'effects moet bij invullen "reduced" zijn',
+  'effects must be "reduced" or "full" when set': 'effects moet bij invullen "reduced" of "full" zijn',
   'Motion': 'Beweging',
   'Pan and tilt': 'Draaien en kantelen',
   'Pan left': 'Draaien links',

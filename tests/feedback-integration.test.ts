@@ -256,6 +256,6 @@ describe('effects: reduced (#10)', () => {
 
   test('an unknown effects value is rejected rather than silently ignored', () => {
     const card = document.createElement('flatwhite-home-card') as any;
-    expect(() => card.setConfig({ effects: 'lite' })).toThrow('effects must be "reduced" when set');
+    expect(() => card.setConfig({ effects: 'lite' })).toThrow('effects must be "reduced" or "full" when set');
   });
 });
