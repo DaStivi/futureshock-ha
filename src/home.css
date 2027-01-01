@@ -648,7 +648,9 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .light-tile { cursor: pointer; }
 .panel-card.media-card { min-height: 0; height: auto; align-self: start; }
 .bento[data-arranged] { grid-auto-flow: row; }
-.bento[data-arranged] > .rooms-card { height: auto; min-height: 0; }
+/* Arranged, the room list still takes its neighbour's height and scrolls; alone in a row it keeps a usable one. */
+.bento[data-arranged] > .rooms-card { height: 0; min-height: max(100%, 380px); }
+@container (max-width: 680px) { .bento[data-arranged] > .rooms-card { height: auto; min-height: 0; } }
 .bento > .fw-break { grid-column: 1 / -1; height: 0; margin-bottom: -20px; }
 @container (min-width: 681px) {
   .bento.bento.bento > [data-w="4"] { grid-column: span 4; } .bento.bento.bento > [data-w="6"] { grid-column: span 6; }
