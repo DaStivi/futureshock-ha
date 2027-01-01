@@ -12,7 +12,7 @@ export class TodoList {
   readonly element=el('article','media-card todo-card');
   private list=el('ul','todo-items');private done=el('details','todo-done');private doneList=el('ul','todo-items');private doneTitle=el('summary');
   private error=el('p','todo-error');private count=el('span','todo-count');
-  private hass?:Hass;private stamp='';private seq=0;
+  private hass?:Hass;private stamp='';private seq=0;private retryAt=0;
   constructor(readonly entity:string,name:string){
     this.element.dataset.card='todo:'+name;
     const head=el('div','todo-head');head.append(el('h2','',name),this.count);
@@ -26,7 +26,7 @@ export class TodoList {
   /** Refetches only when Home Assistant reports a change of the list. */
   update(hass:Hass){
     this.hass=hass;const e=hass.states[this.entity] as (Hass['states'][string]&{last_updated?:string})|undefined;
-    const stamp=`${e?.state}|${e?.last_updated}`;if(stamp===this.stamp)return;this.stamp=stamp;
+    const stamp=`${e?.state}|${e?.last_updated}`;if(stamp===this.stamp||Date.now()<this.retryAt)return;this.stamp=stamp;
     if(!validState(e?.state)){this.fail(t('This list is not available.'));return;}
     void this.load();
   }
@@ -34,7 +34,7 @@ export class TodoList {
   private async load(){
     const seq=++this.seq;
     try{const r=await this.hass!.callWS!({type:'todo/item/list',entity_id:this.entity});if(seq!==this.seq)return;this.error.hidden=true;this.render(r?.items||[]);}
-    catch{this.stamp='';this.fail(t('The list could not be loaded.'));}
+    catch{this.stamp='';this.retryAt=Date.now()+30000;this.fail(t('The list could not be loaded.'));}
   }
   private async call(service:string,data:Record<string,unknown>,undo?:()=>void){
     try{await this.hass!.callService('todo',service,data,{entity_id:this.entity});await this.load();}

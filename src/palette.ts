@@ -16,6 +16,7 @@ export function toHex(h:number,s:number,l:number):string{
 export function suggestions(primary:string):string[]{
   const [h,s,l]=toHsl(primary);return [-35,35,120,180].map(d=>toHex(h+d,s,l));
 }
+export const DEFAULT_COLOR='#2f6df2';
 export const RACING_GREEN:[string,string]=['#004225','#0f6b4a'];
 /**
  * The five backdrop colours (four glows, then the base). The hour shifts them a little, and the
