@@ -24,7 +24,7 @@ A fork of [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) by Fabio Pe
 - Optional colour theme for all of Home Assistant
 - Uses the full width of wide and ultrawide screens
 - Racing green backdrop and your own colour with suggested second colours
-- "Stop all" and "Mute all" on the music card; `also:` on a `media` entry shows a speaker's second entity (e.g. Alexa beside Music Assistant) while it plays something else
+- "Stop all" and "Mute all" on the music card; a Music Assistant player and the speaker's own entity with the same name become one tile automatically; otherwise `also:` on a `media` entry shows a speaker's second entity (e.g. Alexa beside Music Assistant) while it plays something else
 - Colour-blind mode (blue and orange, warnings with a sign) and high contrast mode
 
 ## Installation

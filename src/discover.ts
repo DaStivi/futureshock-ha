@@ -184,3 +184,25 @@ function run(hass:Hass,exclude:Set<string>,car?:CarSelection,options:DiscoverOpt
   if(rooms.length)out.rooms=rooms;
   return out;
 }
+
+/**
+ * Local: Music Assistant adds a second entity for a speaker it takes over. When exactly one of each has the
+ * same name, they are one speaker: the other becomes its `also`. In a list from the YAML (`listed`) an
+ * entry only gains `also`; a discovered list also loses the duplicate.
+ */
+export function pairSpeakers<T extends {entity:string;also?:string}>(media:T[],hass:Hass,listed:boolean,exclude:string[]=[]):T[]{
+  const reg=hass.entities||{};
+  const ma=(id:string)=>reg[id]?.platform==='music_assistant';
+  const name=(id:string)=>String(hass.states[id]?.attributes.friendly_name||'').trim().toLowerCase();
+  const players=Object.keys(hass.states).filter(id=>id.startsWith('media_player.')&&!exclude.includes(id)&&!reg[id]?.hidden);
+  const partner=(id:string)=>{const n=name(id);if(!n)return;const same=players.filter(p=>name(p)===n);return same.length===2&&same.includes(id)&&ma(same[0]!)!==ma(same[1]!)?same.find(p=>p!==id):undefined;};
+  const have=new Set(media.map(m=>m.entity));const out:T[]=[];
+  for(const m of media){
+    const p=m.also?undefined:partner(m.entity);
+    if(!p)out.push(m);
+    else if(!have.has(p))out.push({...m,also:p});
+    else if(listed)out.push(m);
+    else if(ma(m.entity))out.push({...m,also:p});
+  }
+  return out;
+}

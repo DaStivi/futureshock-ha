@@ -33,3 +33,14 @@ describe('own colours', () => {
     }
   });
 });
+
+import { pairSpeakers } from '../src/discover';
+test('a Music Assistant player and its native twin become one speaker', () => {
+  const s = (friendly_name: string) => ({ state: 'idle', attributes: { friendly_name } });
+  const hass = { states: { 'media_player.a': s('Echo'), 'media_player.a_ma': s('Echo'), 'media_player.x': s('XBOX'), 'media_player.x2': s('XBOX') }, entities: { 'media_player.a_ma': { platform: 'music_assistant' } } } as any;
+  const m = (entity: string) => ({ entity } as { entity: string; also?: string });
+  expect(pairSpeakers([m('media_player.a'), m('media_player.a_ma'), m('media_player.x'), m('media_player.x2')], hass, false))
+    .toEqual([{ entity: 'media_player.a_ma', also: 'media_player.a' }, m('media_player.x'), m('media_player.x2')]);
+  expect(pairSpeakers([m('media_player.a_ma')], hass, true)).toEqual([{ entity: 'media_player.a_ma', also: 'media_player.a' }]);
+  expect(pairSpeakers([m('media_player.a'), m('media_player.a_ma')], hass, true)).toHaveLength(2);
+});
