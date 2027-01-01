@@ -27,7 +27,7 @@ Turbo=Turbo|Unknown=Unbekannt|Update available=Update verfügbar|Vehicle=Fahrzeu
 const added = `
 Stop all=Alle stoppen|Mute all=Alle stumm|Unmute all=Ton wieder an|Not every speaker answered.=Nicht jeder Lautsprecher hat reagiert.
 Racing green=Racing Green|Own colour=Eigene Farbe|Colour-blind mode=Farbenblind-Modus|High contrast=Hoher Kontrast|Primary colour=Hauptfarbe|Second colour=Zweite Farbe|Suggestions=Vorschläge|Suggestion=Vorschlag
-Floor plan=Grundriss|Security=Sicherheit|Maintenance=Wartung|Loading floor plan…=Lade Grundriss…|The floor plan could not be loaded.=Grundriss konnte nicht geladen werden.|Floodlight=Flutlicht|Replace=Tauschen|weak signal=Funk schwach|new=neu
+Floor plan=Grundriss|Security=Sicherheit|Maintenance=Wartung|Floor plan view=Ansicht des Grundrisses|Pictures=Bilder|Loading floor plan…=Lade Grundriss…|The floor plan could not be loaded.=Grundriss konnte nicht geladen werden.|Floodlight=Flutlicht|Replace=Tauschen|weak signal=Funk schwach|new=neu
 Arrange cards=Kacheln anordnen|New row=Neue Zeile|Width=Breite|Default width=Breite: Standard|Narrow (⅓)=Schmal (⅓)|Half (½)=Halb (½)|Wide (⅔)=Breit (⅔)|Full row=Ganze Zeile|Move earlier=Nach vorne|Move later=Nach hinten|Reset=Zurücksetzen|Reset the layout of this page=Anordnung dieser Seite zurücksetzen|Done=Fertig|Camera=Kamera|Weather=Wetter|TV=TV
 New item …=Neuer Eintrag …|New item=Neuer Eintrag|Add=Hinzufügen|This list is not available.=Liste nicht verfügbar.|The list could not be loaded.=Liste konnte nicht geladen werden.|That did not work.=Das hat nicht geklappt.|open=offen|All done=Alles erledigt|Completed=Erledigt
 `;

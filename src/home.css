@@ -643,6 +643,9 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .panel-item.warn { background: #ff5a4f; color: #fff; }
 @media (max-width: 760px) { .home { padding: 16px 14px 70px; } .home > .rail { bottom: 84px; right: 10px; } }
 .bento > .plan-page { grid-column: 1 / -1; }
+.plan-switch { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.plan-switch button { min-height: 44px; min-width: 96px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--glass, rgba(127,127,127,.18)); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.plan-switch button[aria-pressed="true"] { background: var(--glass-strong); box-shadow: inset 0 0 0 2px var(--fg); }
 .plan-status { text-align: center; opacity: .7; }
 .plan-page { --ha-card-background: transparent; --card-background-color: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0px; }
 .light-tile { cursor: pointer; }

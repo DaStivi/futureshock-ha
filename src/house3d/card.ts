@@ -40,7 +40,7 @@ export class Futureshock3dCard extends HTMLElement {
   }
   set hass(value:Hass){this.data=value;this.states();}
   connectedCallback(){if(this.config&&!this.renderer)void this.start();}
-  disconnectedCallback(){this.teardown();}
+  disconnectedCallback(){/* A rebuild of the surrounding dashboard moves the card; only a real removal frees it. */queueMicrotask(()=>{if(!this.isConnected)this.teardown();});}
 
   private text(){return (this.data?.locale?.language??navigator.language).startsWith('de')?TEXT.de:TEXT.en;}
   private teardown(){

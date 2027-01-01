@@ -27,6 +27,7 @@ A fork of [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) by Fabio Pe
 - Uses the full width of wide and ultrawide screens
 - Racing green backdrop and your own colour with suggested second colours
 - "Stop all" and "Mute all" on the music card; a Music Assistant player and the speaker's own entity with the same name become one tile automatically; otherwise `also:` on a `media` entry shows a speaker's second entity (e.g. Alexa beside Music Assistant) while it plays something else
+- A 3D floor plan card for Sweet Home 3D files, with a switch to the rendered pictures
 - Colour-blind mode (blue and orange, warnings with a sign) and high contrast mode
 
 ### Installation
@@ -110,6 +111,10 @@ One way to get a plan with lights that follow Home Assistant is [Sweet Home 3D](
 
 The page background shows through if the images are transparent.
 
+#### 3D and pictures on the same page
+
+Put the 3D card (below) on a dashboard of its own, e.g. `dashboard-3d`, and add `plan_3d: dashboard-3d` to the Futureshock card. With `plan` set too, the floor plan page gets a switch: **3D** or **Pictures** (the rendered images, as a fallback). The choice is remembered per browser; devices without WebGL start with the pictures. Without `plan`, the page shows only the 3D plan.
+
 ### 3D plan (`futureshock-3d-card`)
 A second, separate file (`futureshock-3d.js`) that shows your home straight from a saved Sweet Home 3D file: walls, doors, windows, floors and furniture, turnable with mouse or finger, by storey, with lowered walls.
 
@@ -151,6 +156,7 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
 - Hintergrund Racing Green und eigene Farbe mit vorgeschlagener zweiter Farbe
 - „Alle stoppen“ und „Alle stumm“ auf der Musikkarte; ein Music-Assistant-Player und die eigene Entität des Lautsprechers mit gleichem Namen werden automatisch zu einer Kachel; sonst zeigt `also:` bei einem `media`-Eintrag die zweite Entität eines Lautsprechers (z. B. Alexa neben Music Assistant), solange dort etwas anderes läuft
+- Eine 3D-Grundrisskarte für Sweet-Home-3D-Dateien, umschaltbar auf die gerenderten Bilder
 - Farbenblind-Modus (Blau und Orange, Warnungen mit Zeichen) und Modus mit hohem Kontrast
 
 ### Installation
@@ -233,6 +239,10 @@ Ein Weg zu einem Grundriss, dessen Lichter Home Assistant folgen, ist [Sweet Hom
 7. In der Futureshock-Karte `plan: dashboard-grundriss` setzen.
 
 Sind die Bilder transparent, scheint der Seitenhintergrund durch.
+
+#### 3D und Bilder auf derselben Seite
+
+Die 3D-Karte (unten) in ein eigenes Dashboard setzen, z. B. `dashboard-3d`, und in der Futureshock-Karte `plan_3d: dashboard-3d` eintragen. Ist zusätzlich `plan` gesetzt, bekommt die Grundriss-Seite einen Schalter: **3D** oder **Bilder** (die gerenderten Bilder als Rückfall). Die Wahl merkt sich der Browser; Geräte ohne WebGL starten mit den Bildern. Ohne `plan` zeigt die Seite nur den 3D-Plan.
 
 ### 3D-Plan (`futureshock-3d-card`)
 Eine zweite, eigene Datei (`futureshock-3d.js`), die dein Zuhause direkt aus einer gespeicherten Sweet-Home-3D-Datei zeigt: Wände, Türen, Fenster, Böden und Möbel, mit Maus oder Finger drehbar, nach Etagen, mit abgesenkten Wänden.

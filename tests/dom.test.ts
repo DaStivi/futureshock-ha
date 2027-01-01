@@ -742,3 +742,23 @@ test('a speaker shows its second entity while that plays, and stop all reaches e
   card.shadowRoot.querySelector('.fw-all-stop').click();
   expect(calls).toEqual(['media_pause media_player.a', 'media_pause media_player.a2', 'media_pause media_player.b']);
 });
+
+test('the floor plan page switches between the 3D plan and the pictures', async () => {
+  const { FlatwhiteHomeCard } = await import('../src/home');
+  localStorage.removeItem('flatwhite-home');
+  const asked: string[] = [];
+  (window as any).loadCardHelpers = async () => ({ createCardElement: (c: any) => { const e = document.createElement('div'); e.className = c.type; return e; } });
+  const card = mount<any>(FlatwhiteHomeCard);
+  card.setConfig({ discover: false, plan: 'pics', plan_3d: 'three' });
+  card.hass = { states: {}, entities: {}, devices: {}, areas: {}, locale: { language: 'en' }, user: {}, themes: {}, callService: async () => {}, callWS: async (m: any) => { asked.push(m.url_path); return { views: [{ cards: [{ type: m.url_path }] }] }; } };
+  document.body.append(card);
+  const root = card.shadowRoot;
+  [...root.querySelectorAll('.nav-item')].find((n: any) => n.textContent === 'Floor plan')!.dispatchEvent(new Event('click'));
+  for (const view of ['3d', 'pictures', '3d']) {
+    root.querySelector(`.plan-switch [data-view="${view}"]`).click();
+    await new Promise(r => setTimeout(r, 10));
+    expect(root.querySelector(`.plan-page .${view === '3d' ? 'three' : 'pics'}`)).not.toBeNull();
+  }
+  expect(asked.sort()).toEqual(['pics', 'three']);
+  localStorage.removeItem('flatwhite-home');
+});
