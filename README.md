@@ -25,7 +25,8 @@ A fork of [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) by Fabio Pe
 - The whole light tile toggles; swipe to change the music player
 - Optional colour theme for all of Home Assistant
 - Uses the full width of wide and ultrawide screens
-- Phones use the matte, flicker-free material by default (no blur behind the cards); `effects: full` on the card brings the glass back
+- The Home Assistant app on Android uses the matte, flicker-free material by default (no blur behind the cards); `effects: full` on the card brings the glass back
+- Scrolling with a finger does not switch or dim lights
 - Racing green backdrop and your own colour with suggested second colours
 - "Stop all" and "Mute all" on the music card; a Music Assistant player and the speaker's own entity with the same name become one tile automatically; otherwise `also:` on a `media` entry shows a speaker's second entity (e.g. Alexa beside Music Assistant) while it plays something else
 - A 3D floor plan card for Sweet Home 3D files, with a switch to the rendered pictures
@@ -156,7 +157,8 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Die ganze Licht-Kachel schaltet; Musik-Player per Wischen wechseln
 - Optionales Farbthema für ganz Home Assistant
 - Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
-- Handys nutzen standardmäßig die matte Darstellung ohne Flimmern (kein Weichzeichnen hinter den Karten); mit `effects: full` an der Karte kommt das Glas zurück
+- Die Home-Assistant-App unter Android nutzt standardmäßig die matte Darstellung ohne Flimmern (kein Weichzeichnen hinter den Karten); mit `effects: full` an der Karte kommt das Glas zurück
+- Scrollen mit dem Finger schaltet und dimmt keine Lichter
 - Hintergrund Racing Green und eigene Farbe mit vorgeschlagener zweiter Farbe
 - „Alle stoppen“ und „Alle stumm“ auf der Musikkarte; ein Music-Assistant-Player und die eigene Entität des Lautsprechers mit gleichem Namen werden automatisch zu einer Kachel; sonst zeigt `also:` bei einem `media`-Eintrag die zweite Entität eines Lautsprechers (z. B. Alexa neben Music Assistant), solange dort etwas anderes läuft
 - Eine 3D-Grundrisskarte für Sweet-Home-3D-Dateien, umschaltbar auf die gerenderten Bilder
