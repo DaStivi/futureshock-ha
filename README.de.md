@@ -22,6 +22,7 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Warnungen unter „Gerade aktiv“
 - Die ganze Licht-Kachel schaltet; Musik-Player per Wischen wechseln
 - Optionales Farbthema für ganz Home Assistant
+- Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
 
 ## Installation
 

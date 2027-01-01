@@ -95,7 +95,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .dark .swatch-coffee { background: radial-gradient(70% 70% at 30% 20%, rgba(214, 156, 96, .8), transparent 70%), linear-gradient(160deg, #4a2f20, #160d09); }
 
 /* ---------- Main and header ---------- */
-main { min-width: 0; width: 100%; max-width: 1480px; display: flex; flex-direction: column; container-type: inline-size; }
+main { min-width: 0; width: 100%; max-width: none; display: flex; flex-direction: column; container-type: inline-size; }
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 4px 4px 26px; }
 .date { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 h1 { font-size: 40px; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; margin: 0; text-wrap: balance; }
@@ -687,3 +687,15 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .g-needle { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; transform-origin: 100px 100px; transition: transform .8s cubic-bezier(.3,1.2,.5,1); }
 .g-hub { fill: currentColor; }
 .g-value { font-size: 22px; font-weight: 700; } .g-name { font-size: 13px; } .g-scale { font-size: 12px; opacity: .6; }
+/* Wide and ultrawide screens: use the whole width, with more cards beside each other. Full-width sections and
+   widths chosen under "Arrange cards" have more specific rules and stay as they are. */
+@container (min-width: 1700px) {
+  .bento > * { grid-column: span 3; }
+  .bento > flatwhite-weather-card { grid-column: span 6; }
+  .bento > .todo-card { grid-column: span 3; }
+}
+@container (min-width: 2500px) {
+  .bento > * { grid-column: span 2; }
+  .bento > flatwhite-weather-card { grid-column: span 4; }
+  .bento > .todo-card { grid-column: span 2; }
+}

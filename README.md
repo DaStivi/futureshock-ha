@@ -22,6 +22,7 @@ A fork of [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) by Fabio Pe
 - Warnings below "Happening now"
 - The whole light tile toggles; swipe to change the music player
 - Optional colour theme for all of Home Assistant
+- Uses the full width of wide and ultrawide screens
 
 ## Installation
 
