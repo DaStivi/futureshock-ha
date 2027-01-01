@@ -19,9 +19,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .bar button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(20,20,26,.72);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
 .bar button[aria-pressed="true"]{background:#fff;color:#16171d}
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:40px;height:40px;padding:0 8px;justify-content:center;border:2px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(20,20,26,.78);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;touch-action:none}
+.tag{position:absolute;transform:translate(-50%,-100%);/* Gestures go to the model: a tap on a label is worked out there, so dragging and pinching may start anywhere. */pointer-events:none;display:flex;align-items:center;gap:6px;min-width:40px;height:40px;padding:0 8px;justify-content:center;border:2px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(20,20,26,.78);color:#fff;font:600 13px system-ui,sans-serif;}
+.tag ha-icon{--mdc-icon-size:20px}
 .tag.on{background:#ffb648;border-color:#fff;color:#2b1a02}.tag.off-line{opacity:.45}
-.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg,var(--primary-text-color,#fff));font:600 16px system-ui,sans-serif;pointer-events:none}`;
+.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg,var(--primary-text-color,#fff));font:600 16px system-ui,sans-serif;pointer-events:none}
+/* Phones: one slim row of buttons that scrolls sideways, and small labels. */
+@media (max-width:760px){
+.bar{left:6px;right:6px;top:6px;max-width:none;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.bar button{flex:none;min-height:32px;padding:0 10px;font-size:11px}
+.tag{min-width:26px;height:26px;padding:0 5px;gap:3px;border-width:1px;font-size:10px;font-weight:600}
+.tag ha-icon{--mdc-icon-size:15px}
+}`;
 
 interface Device {entity:string;tag:HTMLButtonElement;text:HTMLSpanElement;anchor:THREE.Vector3;level:string;lamps:THREE.PointLight[];glow:THREE.MeshLambertMaterial[];floors:THREE.MeshLambertMaterial[];stamp:string}
 
@@ -97,7 +106,7 @@ export class Futureshock3dCard extends HTMLElement {
     this.scene.add(new THREE.HemisphereLight('#ffffff','#5a5048',1.5),sun);
     this.built=build(this.home!,()=>this.draw());this.scene.add(this.built.root);
     this.controls=new OrbitControls(this.camera,renderer.domElement);this.controls.screenSpacePanning=true;this.controls.maxPolarAngle=Math.PI/2-.05;
-    this.controls.addEventListener('change',()=>this.draw());
+    this.controls.addEventListener('change',()=>this.draw());this.gestures(renderer.domElement);
     this.connect();this.bar();this.view(false);this.show();
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(box);this.resize();this.states();
     if(cached)void this.refresh();
@@ -144,7 +153,7 @@ export class Futureshock3dCard extends HTMLElement {
         const text=document.createElement('span');tag.append(icon,text);this.tags!.append(tag);
         const anchor=new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
         device={entity,tag,text,anchor,level:piece.level,lamps:[],glow:[],floors:[],stamp:''};found.set(entity,device);
-        this.press(tag,entity);
+        /* Keyboard only: pointers are handled on the model. */tag.addEventListener('click',()=>this.act(entity));
       }
       if(domain==='light'){
         const at=object.position;
@@ -156,13 +165,34 @@ export class Futureshock3dCard extends HTMLElement {
     this.devices=[...found.values()];
   }
   /** Tap switches what can be switched; a long press, or a tap on anything else, opens its dialog. */
-  private press(tag:HTMLButtonElement,entity:string){
-    const domain=entity.split('.')[0]!;let timer:ReturnType<typeof setTimeout>|undefined;let long=false;
-    const info=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{bubbles:true,composed:true,detail:{entityId:entity}}));
-    tag.addEventListener('pointerdown',()=>{long=false;timer=setTimeout(()=>{long=true;info();},500);});
-    for(const end of ['pointerup','pointerleave','pointercancel'])tag.addEventListener(end,()=>clearTimeout(timer));
-    tag.addEventListener('contextmenu',e=>e.preventDefault());
-    tag.addEventListener('click',()=>{if(long)return;if(TOGGLE.includes(domain))void this.data?.callService('homeassistant','toggle',{entity_id:entity}).catch(()=>{});else info();});
+  private info(entity:string){this.dispatchEvent(new CustomEvent('hass-more-info',{bubbles:true,composed:true,detail:{entityId:entity}}));}
+  private act(entity:string){if(TOGGLE.includes(entity.split('.')[0]!))void this.data?.callService('homeassistant','toggle',{entity_id:entity}).catch(()=>{});else this.info(entity);}
+  /** The label under a point, a little generous because labels are small; the nearest one wins. */
+  private hit(x:number,y:number){
+    let best:Device|undefined,distance=Infinity;
+    for(const d of this.devices){
+      if(d.tag.style.display==='none')continue;const r=d.tag.getBoundingClientRect();
+      if(x<r.left-4||x>r.right+4||y<r.top-4||y>r.bottom+4)continue;
+      const away=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2);if(away<distance){best=d;distance=away;}
+    }
+    return best;
+  }
+  /** One finger, held still, on a label is a tap or a long press. Anything that moves or uses two fingers only turns the model. */
+  private gestures(canvas:HTMLCanvasElement){
+    const down=new Set<number>();let start:{x:number;y:number;device:Device}|undefined;let timer:ReturnType<typeof setTimeout>|undefined;
+    const cancel=()=>{start=undefined;clearTimeout(timer);};
+    canvas.addEventListener('pointerdown',e=>{
+      down.add(e.pointerId);cancel();if(down.size>1||e.button>0)return;
+      const device=this.hit(e.clientX,e.clientY);if(!device)return;
+      start={x:e.clientX,y:e.clientY,device};timer=setTimeout(()=>{if(start){this.info(start.device.entity);start=undefined;}},500);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)cancel();
+      if(e.pointerType==='mouse'&&!e.buttons){const d=this.hit(e.clientX,e.clientY);canvas.style.cursor=d?'pointer':'';canvas.title=d?.tag.title??'';}
+    });
+    canvas.addEventListener('pointerup',e=>{down.delete(e.pointerId);if(start)this.act(start.device.entity);cancel();});
+    canvas.addEventListener('pointercancel',e=>{down.delete(e.pointerId);cancel();});
+    canvas.addEventListener('contextmenu',e=>e.preventDefault());
   }
 
   private states(force=false){
