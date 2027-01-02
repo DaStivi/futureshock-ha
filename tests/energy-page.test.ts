@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buckets, deviceName, intoBuckets, powerOf, slotsFrom, cheapest, setupFrom, totals } from '../src/energy-page';
+import { buckets, deviceName, intoBuckets, powerOf, slotsFrom, cheapest, metersFrom, setupFrom, totals } from '../src/energy-page';
 
 const state = (unit: string, extra = {}) => ({ entity_id: '', state: '1', attributes: { unit_of_measurement: unit, ...extra } });
 const states: any = { 'sensor.power_consumed': state('kW'), 'sensor.pc_energy_power': state('W'), 'sensor.pc_energy_today': state('kWh', { friendly_name: 'Tasmota-PC ENERGY Today' }) };
@@ -43,5 +43,9 @@ describe('energy page', () => {
     const best = cheapest(slots, new Date(2027, 0, 2, 2, 30).getTime())!;
     expect([new Date(best.start).getHours(), new Date(best.end).getHours()]).toEqual([4, 7]);
     expect(slotsFrom(undefined, 0)).toEqual([]);
+  });
+  test('takes meters with or without a name of their own', () => {
+    expect(metersFrom('sensor.a')).toEqual([{ entity: 'sensor.a' }]);
+    expect(metersFrom(['sensor.a', { entity: 'sensor.b', name: 'Hot water' }])).toEqual([{ entity: 'sensor.a' }, { entity: 'sensor.b', name: 'Hot water' }]);
   });
 });

@@ -7,7 +7,8 @@ import { t, uiLocale } from './i18n';
 import { el, icon, moreInfo, setChildren, setStyleProp, setText, type Hass } from './types';
 
 export interface EnergyDevice { name: string; energy: string; power?: string; }
-export interface EnergyPageConfig { devices?: EnergyDevice[]; power?: string | string[]; price?: string; max_watts?: number; }
+export interface Meter { entity: string; name?: string; }
+export interface EnergyPageConfig { devices?: EnergyDevice[]; power?: string | (string | Meter)[]; price?: string; max_watts?: number; }
 export type Period = 'day' | 'week' | 'month' | 'year';
 export interface Point { start: number; change: number; }
 export interface Grid { energy: string; cost: string; export?: string; price?: string; fixed?: number; }
@@ -28,6 +29,11 @@ export function watts(states: Hass['states'], id?: string): number | undefined {
   const v = Number(e?.state);
   if (!e || e.state === '' || !Number.isFinite(v)) return undefined;
   return e.attributes.unit_of_measurement === 'kW' ? v * 1000 : v;
+}
+
+/** Meters may be given as plain entity ids or with a name of one's own. */
+export function metersFrom(power: string | (string | Meter)[]): Meter[] {
+  return (Array.isArray(power) ? power : [power]).map(m => typeof m === 'string' ? { entity: m } : m);
 }
 
 export function deviceName(states: Hass['states'], id: string): string {
@@ -244,17 +250,16 @@ export class EnergyPage {
     return v !== undefined && Number.isFinite(v) ? v : undefined;
   }
 
-  private meterPowers(): string[] {
-    const own = this.config.power;
-    if (own) return Array.isArray(own) ? own : [own];
-    return (this.setup?.grid ?? []).map(g => powerOf(this.data!.states, g.energy)).filter((id): id is string => !!id);
+  private meterPowers(): Meter[] {
+    if (this.config.power) return metersFrom(this.config.power);
+    return metersFrom((this.setup?.grid ?? []).map(g => powerOf(this.data!.states, g.energy)).filter((id): id is string => !!id));
   }
 
   /** What changes with every state update: the dial and each device's present draw. */
   private live() {
     const states = this.data?.states;
     if (!states || !this.setup) return;
-    const meters = this.meterPowers(), readings = meters.map(id => watts(states, id));
+    const meters = this.meterPowers(), readings = meters.map(m => watts(states, m.entity));
     const known = readings.filter((v): v is number => v !== undefined);
     const now = known.length ? sum(known) : undefined;
     const max = [this.config.max_watts ?? 6000, 12000, 25000, 50000].find(m => m >= (now ?? 0)) ?? 100000;
@@ -263,7 +268,7 @@ export class EnergyPage {
     const price = this.price();
     setText(this.nodes.rate, price === undefined ? '' : `${number(price * 100, 1)} ct/kWh · ${number((now ?? 0) / 1000 * price, 2)} €/h`);
     const solar = this.setup.solar.map(id => watts(states, powerOf(states, id))).filter((v): v is number => v !== undefined);
-    const chips: [string, string, string | undefined][] = meters.length > 1 ? meters.map((id, i) => [deviceName(states, id).replace(/\s*Power Consumed$/i, ''), power(readings[i]), id]) : [];
+    const chips: [string, string, string | undefined][] = meters.length > 1 ? meters.map((m, i) => [m.name ?? deviceName(states, m.entity).replace(/\s*Power Consumed$/i, ''), power(readings[i]), m.entity]) : [];
     if (solar.length) chips.push([t('Solar'), power(sum(solar)), powerOf(states, this.setup.solar[0])]);
     setChildren(this.nodes.meters, JSON.stringify(chips), () => chips.map(([name, value, id]) => {
       const b = el('button', 'energy-chip'); b.type = 'button'; b.append(el('span', '', name), el('strong', '', value));

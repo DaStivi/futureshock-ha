@@ -145,7 +145,8 @@ Meters, price, costs, solar and devices come from Home Assistant's Energy dashbo
 
 ```yaml
 energy_page:
-  power: sensor.meter_power          # or a list of meters
+  power:                             # meters; a plain entity id works too
+    - { entity: sensor.meter_power, name: Main meter }
   max_watts: 6000                    # full scale of the dial
   devices:                           # replaces the devices of the Energy dashboard
     - { name: PC, energy: sensor.pc_energy_total, power: sensor.pc_power }
@@ -296,7 +297,8 @@ Zähler, Preis, Kosten, Solar und Geräte kommen aus dem Energie-Dashboard von H
 
 ```yaml
 energy_page:
-  power: sensor.zaehler_leistung     # oder eine Liste von Zählern
+  power:                             # Zähler; auch nur die Entität möglich
+    - { entity: sensor.zaehler_leistung, name: Hauptzähler }
   max_watts: 6000                    # Vollausschlag der Anzeige
   devices:                           # ersetzt die Geräte aus dem Energie-Dashboard
     - { name: PC, energy: sensor.pc_energie, power: sensor.pc_leistung }
