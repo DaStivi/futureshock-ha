@@ -4,6 +4,7 @@ import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js';
 import {strFromU8} from 'fflate';
 import {NAMED} from './materials';
 import {blocks,openings,type Home,type Piece,type Tex,type Room,type Level,movement} from './sh3d';
+import {triangulate} from './obj';
 
 const M=.01;
 export interface Built {root:THREE.Group;levels:{level:Level;group:THREE.Group;clip:THREE.Plane}[];
@@ -70,7 +71,7 @@ export function build(home:Home,changed:()=>void):Built{
       if(data){
         const text=strFromU8(data),dir=name.includes('/')?name.slice(0,name.lastIndexOf('/')+1):'';
         const file=text.match(/^mtllib\s+(.+?)\s*$/m)?.[1];const lib=file&&home.files[dir+file]?mtl(strFromU8(home.files[dir+file]!)):{};
-        try{entry={object:loader.parse(text),lib,dir};}catch{/* an unreadable model is left out */}
+        try{entry={object:loader.parse(triangulate(text)),lib,dir};}catch{/* an unreadable model is left out */}
       }
       models.set(name,entry);
     }
@@ -81,7 +82,7 @@ export function build(home:Home,changed:()=>void):Built{
     const source=model(piece.model);if(!source)continue;const {level,group,clip}=of(piece.level);
     const object=source.object.clone(true);
     const clipping=piece.tag==='doorOrWindow'?[clip]:null;
-    const material=(name:string)=>{
+    const material=(name:string,part='')=>{
       const own=piece.materials.find(m=>m.name===name),file=source.lib[name],named=NAMED[name];
       const tex=own?.texture??(own?.color?undefined:piece.texture);let color=own?.color??piece.color;if(color&&parseInt(color.slice(1),16)<0x101010)color='#262626';/* pure black would swallow every edge */
       const rgb=file?.rgb??named;const opacity=file?.opacity??named?.[3]??1;
@@ -90,13 +91,15 @@ export function build(home:Home,changed:()=>void):Built{
       else if(!color&&file?.map)map=tiled(source.dir+file.map);
       const out=lambert(tex||map?'#ffffff':color??(rgb?new THREE.Color().setRGB(rgb[0]!/255,rgb[1]!/255,rgb[2]!/255,THREE.SRGBColorSpace):'#b8b2aa'),{map,clippingPlanes:clipping});
       if(/glass/i.test(name)||opacity<1||(piece.tag==='doorOrWindow'&&/flblue|bluetint/i.test(name))){out.transparent=true;out.opacity=Math.min(opacity,.35);out.depthWrite=false;}
+      /* The models paint their panes an opaque grey; the part's name says it is glass. */
+      if(part.startsWith('sweethome3d_window_pane')){if(!own){out.color.set('#bfe0f5');out.map=null;}out.transparent=true;out.opacity=.25;out.depthWrite=false;}
       return out;
     };
     object.traverse(o=>{const mesh=o as THREE.Mesh;if(!mesh.isMesh)return;
       mesh.geometry=mesh.geometry.clone();if(!mesh.geometry.attributes.normal)mesh.geometry.computeVertexNormals();
       const m=movement(mesh.name,piece.moved);
       if(m)mesh.geometry.applyMatrix4(new THREE.Matrix4().set(m[0]!,m[1]!,m[2]!,m[3]!,m[4]!,m[5]!,m[6]!,m[7]!,m[8]!,m[9]!,m[10]!,m[11]!,0,0,0,1));
-      mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>material(m.name)):material(mesh.material.name);});
+      mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>material(m.name,mesh.name)):material(mesh.material.name,mesh.name);});
     const turned=new THREE.Group();turned.add(object);
     if(piece.rotation){const r=piece.rotation;object.applyMatrix4(new THREE.Matrix4().set(r[0]!,r[1]!,r[2]!,0,r[3]!,r[4]!,r[5]!,0,r[6]!,r[7]!,r[8]!,0,0,0,0,1));}
     const box=new THREE.Box3().setFromObject(turned),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
