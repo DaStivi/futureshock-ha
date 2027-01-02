@@ -344,7 +344,7 @@ export class EnergyPage {
     const whole = sum(parts.map(p => p.value));
     const percent = (v: number) => whole ? v / whole * 100 : 0;
     const key = JSON.stringify(parts.map(p => [p.name, p.value.toFixed(3)]));
-    setChildren(this.nodes.stack, key, () => parts.filter(p => p.value > 0).map(p => { const i = el('i', p.colour < 0 ? 'e-rest' : `e-c${p.colour}`); i.style.flexGrow = String(p.value); i.title = p.name; return i; }));
+    setChildren(this.nodes.stack, key, () => parts.filter(p => p.value > 0).map(p => { const i = el('i', p.colour < 0 ? 'e-rest' : `e-c${p.colour}`); i.style.flexGrow = String(percent(p.value)); /* grow values adding up to less than 1 would leave a gap */ i.title = p.name; return i; }));
     setChildren(this.nodes.legend, key, () => parts.map(p => {
       const row = el('div'); row.append(el('i', p.colour < 0 ? 'e-rest' : `e-c${p.colour}`), el('span', '', p.name), el('strong', '', `${number(percent(p.value), 0)} %`)); return row;
     }));
