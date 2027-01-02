@@ -812,3 +812,10 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .energy-track { display: flex; flex-direction: column; gap: 6px; }
 .energy-track .energy-axis { margin-top: 0; }
 .energy-ahead { flex: 1; min-width: 0; }
+/* Alerts breathe: a red glow around each one swells and fades. Only the glow's opacity moves, which is cheap to draw. */
+.activities { margin: -18px 0 14px -10px; padding-top: 14px; padding-bottom: 22px; padding-left: 14px; }
+.activity.tone-red::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--tone), 0 0 14px 2px var(--tone); opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .activity.tone-red::after { animation: alert-pulse 2.4s ease-in-out var(--beat, 0s) infinite; }
+}
+@keyframes alert-pulse { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
