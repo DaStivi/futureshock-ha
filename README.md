@@ -27,6 +27,7 @@ A fork of [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) by Fabio Pe
 - Uses the full width of wide and ultrawide screens
 - The Home Assistant app on Android uses the matte, flicker-free material by default (no blur behind the cards); `effects: full` on the card brings the glass back
 - Scrolling with a finger does not switch or dim lights
+- An Energy page: present draw, consumption and cost for today, 7 days, month and year, history, distribution and devices (`energy_page: true`)
 - Racing green backdrop and your own colour with suggested second colours
 - "Stop all" and "Mute all" on the music card; a Music Assistant player and the speaker's own entity with the same name become one tile automatically; otherwise `also:` on a `media` entry shows a speaker's second entity (e.g. Alexa beside Music Assistant) while it plays something else
 - A 3D floor plan card for Sweet Home 3D files, with a switch to the rendered pictures
@@ -134,6 +135,22 @@ entities:
 ```
 Files under `/local` can be fetched without logging in, so give the plan a name that is hard to guess. Rendering uses [three.js](https://threejs.org) (MIT) and [fflate](https://github.com/101arrowz/fflate) (MIT).
 
+## Energy page
+
+```yaml
+energy_page: true
+```
+
+Meters, price, costs, solar and devices come from Home Assistant's Energy dashboard. The live values need a power sensor next to each energy sensor. To choose yourself:
+
+```yaml
+energy_page:
+  power: sensor.meter_power          # or a list of meters
+  max_watts: 6000                    # full scale of the dial
+  devices:                           # replaces the devices of the Energy dashboard
+    - { name: PC, energy: sensor.pc_energy_total, power: sensor.pc_power }
+```
+
 ## Deutsch
 
 Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabio Petriccione (MIT), einer Dashboard-Karte für Home Assistant. Futureshock ergänzt eine deutsche Oberfläche sowie weitere Seiten und Kacheln. Es gehört nicht zum Originalprojekt.
@@ -159,6 +176,7 @@ Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabi
 - Nutzt die volle Breite von Breitbild- und Ultrawide-Monitoren
 - Die Home-Assistant-App unter Android nutzt standardmäßig die matte Darstellung ohne Flimmern (kein Weichzeichnen hinter den Karten); mit `effects: full` an der Karte kommt das Glas zurück
 - Scrollen mit dem Finger schaltet und dimmt keine Lichter
+- Eine Energie-Seite: aktueller Bezug, Verbrauch und Kosten für heute, 7 Tage, Monat und Jahr, Verlauf, Verteilung und Geräte (`energy_page: true`)
 - Hintergrund Racing Green und eigene Farbe mit vorgeschlagener zweiter Farbe
 - „Alle stoppen“ und „Alle stumm“ auf der Musikkarte; ein Music-Assistant-Player und die eigene Entität des Lautsprechers mit gleichem Namen werden automatisch zu einer Kachel; sonst zeigt `also:` bei einem `media`-Eintrag die zweite Entität eines Lautsprechers (z. B. Alexa neben Music Assistant), solange dort etwas anderes läuft
 - Eine 3D-Grundrisskarte für Sweet-Home-3D-Dateien, umschaltbar auf die gerenderten Bilder
@@ -265,6 +283,22 @@ entities:
   Stehlampe: light.stehlampe
 ```
 Dateien unter `/local` sind ohne Anmeldung abrufbar, gib dem Plan daher einen schwer zu erratenden Namen. Die Darstellung nutzt [three.js](https://threejs.org) (MIT) und [fflate](https://github.com/101arrowz/fflate) (MIT).
+
+## Energie-Seite
+
+```yaml
+energy_page: true
+```
+
+Zähler, Preis, Kosten, Solar und Geräte kommen aus dem Energie-Dashboard von Home Assistant. Für die Live-Werte braucht es neben jedem Energiesensor einen Leistungssensor. Eigene Auswahl:
+
+```yaml
+energy_page:
+  power: sensor.zaehler_leistung     # oder eine Liste von Zählern
+  max_watts: 6000                    # Vollausschlag der Anzeige
+  devices:                           # ersetzt die Geräte aus dem Energie-Dashboard
+    - { name: PC, energy: sensor.pc_energie, power: sensor.pc_leistung }
+```
 
 ## Licence / Lizenz
 

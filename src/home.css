@@ -748,3 +748,54 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 
 /* A finger that starts on a slider can still scroll the page up and down. */
 .home input[type=range] { touch-action: pan-y; }
+
+/* Energy page */
+.energy-page { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.energy-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.energy-dial { grid-column: span 4; }
+.energy-summary { grid-column: span 8; }
+.energy-history { grid-column: span 8; }
+.energy-share { grid-column: span 4; }
+.energy-list { grid-column: 1 / -1; }
+.energy-dial svg { width: 100%; max-width: 300px; margin: 0 auto; fill: none; stroke-width: 16; stroke-linecap: round; }
+.energy-dial .e-track { stroke: var(--track); }
+.energy-dial .e-arc { stroke: var(--active); transition: stroke-dasharray .6s; }
+.energy-now { margin-top: -64px; text-align: center; font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.energy-rate, .energy-caption, .energy-note { color: var(--muted); text-align: center; margin: 0; }
+.energy-note:empty { display: none; }
+.energy-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.energy-chips button, .energy-device, .energy-bar { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.energy-chip { display: flex; gap: 8px; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--raised); }
+.energy-periods { align-self: flex-start; flex-wrap: wrap; margin: 0; }
+.energy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; flex: 1; }
+.energy-tile { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 18px; background: var(--raised); }
+.energy-tile strong { font-size: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.energy-tile span { color: var(--muted); }
+.energy-caption { text-align: left; }
+.energy-bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; }
+.energy-bar { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0; background: transparent; }
+.energy-bar i { display: block; width: 100%; min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--active); }
+.energy-axis { display: flex; gap: 3px; color: var(--muted); font-size: 12px; margin-top: -8px; }
+.energy-axis span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: visible; display: flex; justify-content: center; }
+.energy-stack { display: flex; gap: 2px; height: 22px; border-radius: 999px; overflow: hidden; background: var(--track); }
+.energy-stack i { flex-basis: 0; min-width: 3px; }
+.energy-legend { display: flex; flex-direction: column; gap: 10px; }
+.energy-legend div { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; }
+.energy-legend div i { width: 12px; height: 12px; border-radius: 4px; }
+.energy-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.energy-device { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; text-align: left; padding: 14px 16px; border-radius: 18px; background: var(--raised); }
+.energy-name { font-weight: 600; }
+.energy-live { text-align: right; font-variant-numeric: tabular-nums; }
+.energy-cost { text-align: right; color: var(--muted); }
+.energy-device .energy-meter { grid-column: 1 / -1; }
+.energy-device .energy-meter { display: block; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.energy-device .energy-meter i { display: block; height: 100%; }
+.e-c0 { background: #4f9cf9; } .e-c1 { background: #f6b73c; } .e-c2 { background: #52c7a0; } .e-c3 { background: #e76f8a; }
+.e-c4 { background: #a78bfa; } .e-c5 { background: #f08a4b; } .e-c6 { background: #5fd0e0; } .e-c7 { background: #b7c94a; }
+.e-rest { background: color-mix(in srgb, var(--fg) 35%, transparent); }
+@media (max-width: 900px) { .energy-page .energy-card { grid-column: 1 / -1; } .energy-tile strong { font-size: 21px; } .energy-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.energy-page .energy-card { min-height: 0; }
+.energy-tiles { align-content: stretch; }
+.energy-tile { max-height: 190px; }
+.energy-periods button { padding: 0 16px; min-width: 0; }
+@media (max-width: 480px) { .energy-periods { flex-wrap: nowrap; align-self: stretch; } .energy-periods button { flex: 1; padding: 0 4px; white-space: nowrap; } }
