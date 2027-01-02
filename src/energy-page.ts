@@ -34,6 +34,22 @@ export function watts(states: Hass['states'], id?: string): number | undefined {
   return e.attributes.unit_of_measurement === 'kW' ? v * 1000 : v;
 }
 
+/** A draw in watts; `since` is set when it is an old one, shown because the sensor is silent now. */
+export interface Reading { value: number; since?: number; }
+
+/** The last number in a sensor's recent history (compact rows), and when it stopped coming. */
+export function lastReading(rows: any[] | undefined, unit?: string): Reading | undefined {
+  if (!rows?.length) return undefined;
+  const u = rows[0]?.a?.unit_of_measurement ?? unit;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const v = Number(rows[i].s);
+    if (rows[i].s === '' || !Number.isFinite(v)) continue;
+    const gone = rows[i + 1] ?? rows[i];
+    return { value: u === 'kW' ? v * 1000 : v, since: (gone.lu ?? gone.lc) * 1000 };
+  }
+  return undefined;
+}
+
 /** Meters may be given as plain entity ids or with a name of one's own. */
 export function metersFrom(power: string | (string | Meter)[]): Meter[] {
   return (Array.isArray(power) ? power : [power]).map(m => typeof m === 'string' ? { entity: m } : m);
@@ -88,6 +104,9 @@ export function intoBuckets(points: Point[] | undefined, starts: number[]): numb
 }
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const oldest = (readings: Reading[]) => { const at = readings.flatMap(r => r.since === undefined ? [] : [r.since]); return at.length ? Math.min(...at) : undefined; };
+/** A clock time, with the weekday once it is not today. */
+const moment = (at: number, now: number) => new Intl.DateTimeFormat(uiLocale(), { ...(new Date(at).toDateString() === new Date(now).toDateString() ? {} : { weekday: 'short' }), hour: '2-digit', minute: '2-digit' }).format(at);
 
 export interface Slot { start: number; end: number; price: number; }
 
@@ -146,6 +165,9 @@ export class EnergyPage {
   private stats: Record<string, Point[]> = {};
   private loaded?: { period: Period; at: number; start: number };
   private loading = false;
+  /** Each power sensor's latest number, kept for the times it says nothing. */
+  private last: Record<string, number> = {};
+  private older: Record<string, Reading | null> = {};
   /** How far the history chart was scrolled back from its right end, as a share of its width, and the width it was shown at. */
   private back = 0;
   private width = 0;
@@ -185,6 +207,7 @@ export class EnergyPage {
     this.nodes.now = el('div', 'energy-now');
     this.nodes.rate = el('div', 'energy-rate');
     this.nodes.meters = el('div', 'energy-chips');
+    this.nodes.dial = meter;
     meter.append(svg, this.nodes.now, this.nodes.rate, this.nodes.meters);
 
     const summary = this.card('summary', 'Consumption');
@@ -288,7 +311,7 @@ export class EnergyPage {
     } finally { this.loading = false; }
     // Another period was picked while this one was on its way.
     if (period !== this.period) return void this.load();
-    this.live(); this.render();
+    this.render(); this.live();
   }
 
   private price(): number | undefined {
@@ -302,29 +325,65 @@ export class EnergyPage {
     return metersFrom((this.setup?.grid ?? []).map(g => powerOf(this.data!.states, g.energy)).filter((id): id is string => !!id));
   }
 
+  /** The present draw, or else the last one known. */
+  private reading(id: string | undefined): Reading | undefined {
+    const states = this.data!.states;
+    const value = watts(states, id);
+    if (id && value !== undefined) { this.last[id] = value; delete this.older[id]; return { value }; }
+    if (!id || !states[id]) return undefined;
+    if (id in this.last) return { value: this.last[id], since: Date.parse((states[id] as any).last_changed) };
+    return this.older[id] ?? undefined;
+  }
+
+  /** Asks the recorder once for sensors that were already silent when the page opened. */
+  private recall(ids: (string | undefined)[]) {
+    const states = this.data!.states;
+    const missing = ids.filter((id): id is string => !!id && !!states[id] && watts(states, id) === undefined && !(id in this.last) && !(id in this.older));
+    if (!missing.length || !this.data!.callWS) return;
+    for (const id of missing) this.older[id] = null;
+    void this.data!.callWS({ type: 'history/history_during_period', start_time: new Date(this.now() - 48 * HOUR).toISOString(), entity_ids: missing, minimal_response: true, significant_changes_only: false })
+      .then((result: any) => {
+        for (const id of missing) if (id in this.older) this.older[id] = lastReading(result?.[id], this.data?.states[id]?.attributes.unit_of_measurement) ?? null;
+        this.live();
+      }).catch(() => { for (const id of missing) delete this.older[id]; });
+  }
+
   /** What changes with every state update: the dial and each device's present draw. */
   private live() {
     const states = this.data?.states;
     if (!states || !this.setup) return;
-    const meters = this.meterPowers(), readings = meters.map(m => watts(states, m.entity));
-    const known = readings.filter((v): v is number => v !== undefined);
-    const now = known.length ? sum(known) : undefined;
+    const meters = this.meterPowers();
+    const solarIds = this.setup.solar.map(id => powerOf(states, id));
+    this.recall([...meters.map(m => m.entity), ...solarIds, ...this.setup.devices.map(d => d.power)]);
+    const readings = meters.map(m => this.reading(m.entity));
+    const known = readings.filter((r): r is Reading => !!r);
+    const now = known.length ? sum(known.map(r => r.value)) : undefined;
+    // The dial is only as current as its stalest meter.
+    const since = oldest(known);
     const max = [this.config.max_watts ?? 6000, 12000, 25000, 50000].find(m => m >= (now ?? 0)) ?? 100000;
     setStyleProp(this.arc as unknown as HTMLElement, 'stroke-dasharray', `${Math.min(100, Math.max(0, (now ?? 0) / max * 100))} 100`);
     setText(this.nodes.now, power(now));
+    this.nodes.dial.classList.toggle('energy-old', since !== undefined);
     const price = this.price();
-    setText(this.nodes.rate, price === undefined ? '' : `${number(price * 100, 1)} ct/kWh · ${number((now ?? 0) / 1000 * price, 2)} €/h`);
-    const solar = this.setup.solar.map(id => watts(states, powerOf(states, id))).filter((v): v is number => v !== undefined);
-    const chips: [string, string, string | undefined][] = meters.length > 1 ? meters.map((m, i) => [m.name ?? deviceName(states, m.entity).replace(/\s*Power Consumed$/i, ''), power(readings[i]), m.entity]) : [];
-    if (solar.length) chips.push([t('Solar'), power(sum(solar)), powerOf(states, this.setup.solar[0])]);
-    setChildren(this.nodes.meters, JSON.stringify(chips), () => chips.map(([name, value, id]) => {
-      const b = el('button', 'energy-chip'); b.type = 'button'; b.append(el('span', '', name), el('strong', '', value));
+    const rate = price === undefined ? '' : `${number(price * 100, 1)} ct/kWh · ${number((now ?? 0) / 1000 * price, 2)} €/h`;
+    setText(this.nodes.rate, since === undefined ? rate : [`${t('Last value')} ${moment(since, this.now())}`, rate].filter(Boolean).join(' · '));
+    const solar = solarIds.map(id => this.reading(id)).filter((r): r is Reading => !!r);
+    const chips: [string, Reading | undefined, string | undefined][] = meters.length > 1 ? meters.map((m, i) => [m.name ?? deviceName(states, m.entity).replace(/\s*Power Consumed$/i, ''), readings[i], m.entity]) : [];
+    if (solar.length) chips.push([t('Solar'), { value: sum(solar.map(r => r.value)), since: oldest(solar) }, solarIds[0]]);
+    setChildren(this.nodes.meters, JSON.stringify(chips), () => chips.map(([name, r, id]) => {
+      const b = el('button', 'energy-chip'); b.type = 'button'; b.append(el('span', '', name), el('strong', '', power(r?.value)));
+      if (r?.since !== undefined) { b.classList.add('energy-old'); b.title = `${t('Last value')} ${moment(r.since, this.now())}`; }
       b.addEventListener('click', () => moreInfo(this.element, id!));
       return b;
     }));
     this.tariff();
     this.place();
-    this.nodes.devices.querySelectorAll<HTMLElement>('[data-power]').forEach(n => setText(n, power(watts(states, n.dataset.power))));
+    this.nodes.devices.querySelectorAll<HTMLElement>('[data-power]').forEach(n => {
+      const r = this.reading(n.dataset.power);
+      setText(n, power(r?.value));
+      n.classList.toggle('energy-old', r?.since !== undefined);
+      n.title = r?.since === undefined ? '' : `${t('Last value')} ${moment(r.since, this.now())}`;
+    });
   }
 
   /** The coming prices as bars: green is cheap, red is dear, what has passed is faded. */

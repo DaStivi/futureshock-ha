@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buckets, deviceName, intoBuckets, powerOf, slotsFrom, cheapest, metersFrom, setupFrom, totals } from '../src/energy-page';
+import { buckets, deviceName, intoBuckets, powerOf, slotsFrom, cheapest, metersFrom, lastReading, setupFrom, totals } from '../src/energy-page';
 
 const state = (unit: string, extra = {}) => ({ entity_id: '', state: '1', attributes: { unit_of_measurement: unit, ...extra } });
 const states: any = { 'sensor.power_consumed': state('kW'), 'sensor.pc_energy_power': state('W'), 'sensor.pc_energy_today': state('kWh', { friendly_name: 'Tasmota-PC ENERGY Today' }) };
@@ -48,5 +48,9 @@ describe('energy page', () => {
   test('takes meters with or without a name of their own', () => {
     expect(metersFrom('sensor.a')).toEqual([{ entity: 'sensor.a' }]);
     expect(metersFrom(['sensor.a', { entity: 'sensor.b', name: 'Hot water' }])).toEqual([{ entity: 'sensor.a' }, { entity: 'sensor.b', name: 'Hot water' }]);
+  });
+  test('finds the last value of a silent sensor and since when it is silent', () => {
+    expect(lastReading([{ s: '0.4', a: { unit_of_measurement: 'kW' }, lu: 100 }, { s: '0.5', lu: 160 }, { s: 'unavailable', lu: 200 }, { s: 'unavailable', lu: 300 }])).toEqual({ value: 500, since: 200000 });
+    expect(lastReading([{ s: 'unavailable', lu: 100 }])).toBeUndefined();
   });
 });

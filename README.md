@@ -139,6 +139,8 @@ Files under `/local` can be fetched without logging in, so give the plan a name 
 
 The day view covers the last 24 hours; its chart scrolls a week back.
 
+If a meter drops out, its last value stays on show in grey.
+
 ```yaml
 energy_page: true
 ```
@@ -292,6 +294,8 @@ Dateien unter `/local` sind ohne Anmeldung abrufbar, gib dem Plan daher einen sc
 ## Energie-Seite
 
 Die Tagesansicht zeigt die letzten 24 Stunden; ihr Verlauf lässt sich eine Woche zurückschieben.
+
+Fällt ein Zähler aus, bleibt sein letzter Wert grau stehen.
 
 ```yaml
 energy_page: true

@@ -819,3 +819,6 @@ main > :has(+ .dock) { margin-bottom: 30px; }
   .activity.tone-red::after { animation: alert-pulse 2.4s ease-in-out var(--beat, 0s) infinite; }
 }
 @keyframes alert-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+/* A sensor that says nothing: its last value stays, greyed so it reads as old. */
+.energy-dial.energy-old .energy-now, .energy-live.energy-old, .energy-chip.energy-old strong, .energy-chip.energy-old span { color: var(--muted); opacity: .6; }
+.energy-dial.energy-old svg { filter: grayscale(1); opacity: .45; }
