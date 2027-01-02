@@ -14,8 +14,11 @@ export interface Point { start: number; change: number; }
 export interface Grid { energy: string; cost: string; export?: string; price?: string; fixed?: number; }
 export interface Setup { grid: Grid[]; solar: string[]; devices: EnergyDevice[]; }
 
-const PERIODS: [Period, string][] = [['day', 'Today'], ['week', '7 days'], ['month', 'Month'], ['year', 'Year']];
+const PERIODS: [Period, string][] = [['day', '24 h'], ['week', '7 days'], ['month', 'Month'], ['year', 'Year']];
 const REFRESH_MS = 5 * 60_000;
+const HOUR = 3_600_000;
+/** The day view reads a week back, shows a day of it at a time and starts with the present three quarters across. */
+const HISTORY_HOURS = 7 * 24, VISIBLE_HOURS = 24, AHEAD_HOURS = 6;
 
 /** The meter's power sensor usually sits beside its energy sensor under a matching name. */
 export function powerOf(states: Hass['states'], energy: string): string | undefined {
@@ -62,7 +65,8 @@ export function setupFrom(prefs: any, states: Hass['states'], config: EnergyPage
 export function buckets(period: Period, now: number): number[] {
   const d = new Date(now); d.setHours(0, 0, 0, 0);
   const out: number[] = [];
-  if (period === 'day') for (let h = 0; h < 24; h++) { const x = new Date(d); x.setHours(h); out.push(x.getTime()); }
+  // The day view rolls: whole hours up to the running one, not since midnight.
+  if (period === 'day') { const hour = new Date(now); hour.setMinutes(0, 0, 0); for (let i = HISTORY_HOURS - 1; i >= 0; i--) out.push(hour.getTime() - i * HOUR); }
   else if (period === 'year') for (let m = 0; m < 12; m++) out.push(new Date(d.getFullYear(), m, 1).getTime());
   else {
     const days = period === 'week' ? 7 : new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -142,6 +146,9 @@ export class EnergyPage {
   private stats: Record<string, Point[]> = {};
   private loaded?: { period: Period; at: number; start: number };
   private loading = false;
+  /** How far the history chart was scrolled back from its right end, as a share of its width, and the width it was shown at. */
+  private back = 0;
+  private width = 0;
   private picked?: number;
   private nodes: Record<string, HTMLElement> = {};
   private arc!: SVGPathElement;
@@ -186,7 +193,7 @@ export class EnergyPage {
       const b = el('button'); b.type = 'button'; b.dataset.period = id; setText(b, label);
       b.setAttribute('aria-pressed', String(id === this.period));
       b.addEventListener('click', () => {
-        this.period = id; this.picked = undefined;
+        this.period = id; this.picked = undefined; this.back = 0;
         for (const other of tabs.children) other.setAttribute('aria-pressed', String(other === b));
         void this.load(); this.render();
       });
@@ -208,7 +215,13 @@ export class EnergyPage {
     this.nodes.caption = el('div', 'energy-caption');
     this.nodes.bars = el('div', 'energy-bars');
     this.nodes.axis = el('div', 'energy-axis');
-    history.append(this.nodes.caption, this.nodes.bars, this.nodes.axis);
+    const scroller = el('div', 'energy-scroll');
+    this.nodes.scroller = scroller;
+    this.nodes.track = el('div', 'energy-track');
+    this.nodes.track.append(this.nodes.bars, this.nodes.axis);
+    scroller.append(this.nodes.track);
+    this.scrollable(scroller);
+    history.append(this.nodes.caption, scroller);
 
     const share = this.card('share', 'Where it went');
     this.nodes.stack = el('div', 'energy-stack');
@@ -220,6 +233,33 @@ export class EnergyPage {
     devices.append(this.nodes.devices);
   }
 
+  /** Keeps the chart where it was left, counted from its right end, also after the page was away. */
+  private place() {
+    const s = this.nodes.scroller;
+    if (!s.clientWidth) return;
+    this.width = s.clientWidth;
+    const left = s.scrollWidth - s.clientWidth - this.back * s.scrollWidth;
+    if (Math.abs(left - s.scrollLeft) > 1) s.scrollLeft = left;
+  }
+
+  private scrollable(scroller: HTMLElement) {
+    // Only a scroll of a shown chart says where the reader wants to be.
+    // (The browser also scrolls when the window changes; then the width differs and the place is put back.)
+    scroller.addEventListener('scroll', () => { if (scroller.clientWidth && scroller.clientWidth === this.width) this.back = Math.max(0, scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft) / scroller.scrollWidth; }, { passive: true });
+    // A sideways swipe here scrolls the chart; it must not also turn Home Assistant's view.
+    scroller.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.place()).observe(scroller);
+    // With a mouse the chart is dragged.
+    let drag: { x: number; left: number; moved: boolean } | undefined;
+    scroller.addEventListener('pointerdown', e => { drag = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: scroller.scrollLeft, moved: false } : undefined; });
+    scroller.addEventListener('pointermove', e => {
+      if (!drag || !(e.buttons & 1)) return;
+      if (Math.abs(e.clientX - drag.x) > 5) drag.moved = true;
+      if (drag.moved) scroller.scrollLeft = drag.left - (e.clientX - drag.x);
+    });
+    scroller.addEventListener('click', e => { if (drag?.moved) e.stopPropagation(); drag = undefined; }, true);
+  }
+
   private async load() {
     const hass = this.data;
     if (!hass?.callWS || this.loading) return;
@@ -229,9 +269,16 @@ export class EnergyPage {
       this.prefs ??= await hass.callWS({ type: 'energy/get_prefs' });
       this.setup = setupFrom(this.prefs, hass.states, this.config);
       const ids = [...new Set([...this.setup.grid.flatMap(g => [g.energy, g.cost, g.export]), ...this.setup.solar, ...this.setup.devices.map(d => d.energy)].filter((id): id is string => !!id))];
-      const result = ids.length ? await hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(starts[0]).toISOString(), statistic_ids: ids,
-        period: period === 'day' ? '5minute' : period === 'year' ? 'month' : 'day', types: ['change'], units: { energy: 'kWh' } }) : {};
-      this.stats = Object.fromEntries(Object.entries(result ?? {}).map(([id, rows]: [string, any]) => [id, rows.map((r: any) => ({ start: new Date(r.start).getTime(), change: Number(r.change) }))]));
+      const read = async (from: number, step: string) => {
+        const result = ids.length ? await hass.callWS!({ type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(), statistic_ids: ids, period: step, types: ['change'], units: { energy: 'kWh' } }) : {};
+        return Object.fromEntries(Object.entries(result ?? {}).map(([id, rows]: [string, any]) => [id, rows.map((r: any) => ({ start: new Date(r.start).getTime(), change: Number(r.change) }))])) as Record<string, Point[]>;
+      };
+      if (period === 'day') {
+        // Hourly statistics end with the last full hour; the running one comes in five-minute steps.
+        const running = starts[starts.length - 1];
+        const [hours, latest] = await Promise.all([read(starts[0], 'hour'), read(running, '5minute')]);
+        this.stats = Object.fromEntries(ids.map(id => [id, [...(hours[id] ?? []).filter(p => p.start < running), ...(latest[id] ?? [])]]));
+      } else this.stats = await read(starts[0], period === 'year' ? 'month' : 'day');
       this.loaded = { period, at: this.now(), start: starts[0] };
     } catch {
       // Try again with the next refresh rather than on every state change.
@@ -276,6 +323,7 @@ export class EnergyPage {
       return b;
     }));
     this.tariff();
+    this.place();
     this.nodes.devices.querySelectorAll<HTMLElement>('[data-power]').forEach(n => setText(n, power(watts(states, n.dataset.power))));
   }
 
@@ -318,7 +366,9 @@ export class EnergyPage {
     const setup = this.setup;
     if (!setup || !this.loaded || this.loaded.period !== this.period) return;
     const starts = buckets(this.period, this.loaded.at), price = this.price();
-    const r = totals(setup, this.stats, starts, price);
+    // Tiles, shares and devices cover the last 24 hours, the chart everything that can be scrolled to.
+    const r = totals(setup, this.stats, this.period === 'day' ? starts.slice(-VISIBLE_HOURS) : starts, price);
+    const chart = this.period === 'day' ? totals(setup, this.stats, starts, price) : r;
     const average = r.grid ? r.cost / r.grid : price ?? 0;
     const approx = r.estimated ? '≈ ' : '';
     const tiles: [string, string, string][] = [['mdi:home-lightning-bolt-outline', 'Used', kwh(r.total)], ['mdi:currency-eur', 'Cost', `${approx}${number(r.cost, 2)} €`],
@@ -330,20 +380,31 @@ export class EnergyPage {
     }));
     setText(this.nodes.note, setup.grid.length ? '' : 'Set up the Energy dashboard in Home Assistant first.');
 
-    const format = (start: number, long: boolean) => new Intl.DateTimeFormat(uiLocale(), this.period === 'day' ? { hour: '2-digit' }
+    const day = this.period === 'day';
+    const slots = day ? [...starts, ...Array.from({ length: AHEAD_HOURS }, (_, i) => starts[starts.length - 1] + (i + 1) * HOUR)] : starts;
+    const format = (start: number, long: boolean) => new Intl.DateTimeFormat(uiLocale(), day ? (long ? { weekday: 'short', hour: '2-digit' } : { hour: '2-digit' })
       : this.period === 'year' ? { month: long ? 'long' : 'narrow' } : long ? { weekday: 'short', day: 'numeric', month: 'short' } : this.period === 'week' ? { weekday: 'short' } : { day: 'numeric' }).format(start);
-    const top = Math.max(...r.use, 0.001);
-    const caption = () => this.picked === undefined ? `${t('Highest')}: ${kwh(Math.max(...r.use))}` : `${format(starts[this.picked], true)}: ${kwh(r.use[this.picked])} · ${approx}${number(r.costs[this.picked], 2)} €`;
+    const top = Math.max(...chart.use, 0.001);
+    const caption = () => this.picked === undefined ? `${t('Highest')}: ${kwh(Math.max(...chart.use))}` : `${format(starts[this.picked], true)}: ${kwh(chart.use[this.picked])} · ${approx}${number(chart.costs[this.picked], 2)} €`;
     setText(this.nodes.caption, caption());
-    setChildren(this.nodes.bars, JSON.stringify([this.period, starts[0], r.use.map(v => v.toFixed(3)), r.costs.map(v => v.toFixed(3))]), () => starts.map((start, i) => {
+    this.nodes.track.style.width = day ? `${slots.length / VISIBLE_HOURS * 100}%` : '100%';
+    setChildren(this.nodes.bars, JSON.stringify([this.period, starts[0], chart.use.map(v => v.toFixed(3)), chart.costs.map(v => v.toFixed(3))]), () => slots.map((start, i) => {
+      if (i >= starts.length) return el('span', 'energy-ahead');
       const bar = el('button', 'energy-bar'); bar.type = 'button';
-      bar.setAttribute('aria-label', `${format(start, true)}: ${kwh(r.use[i])}`);
-      const fill = el('i'); fill.style.height = `${r.use[i] / top * 100}%`; bar.append(fill);
+      bar.setAttribute('aria-label', `${format(start, true)}: ${kwh(chart.use[i])}`);
+      const fill = el('i'); fill.style.height = `${chart.use[i] / top * 100}%`; bar.append(fill);
       bar.addEventListener('click', () => { this.picked = i; setText(this.nodes.caption, caption()); });
       return bar;
     }));
-    const every = this.period === 'day' ? 4 : this.period === 'month' ? 5 : 1;
-    setChildren(this.nodes.axis, `${this.period}${starts[0]}${uiLocale()}`, () => starts.map((start, i) => el('span', '', i % every ? '' : format(start, false))));
+    const every = this.period === 'month' ? 5 : 1;
+    // Hours are labelled on the clock, with the weekday where a new day begins.
+    const label = (start: number, i: number) => {
+      if (!day) return i % every ? '' : format(start, false);
+      const hour = new Date(start).getHours();
+      return hour === 0 ? new Intl.DateTimeFormat(uiLocale(), { weekday: 'short' }).format(start) : hour % 4 ? '' : format(start, false);
+    };
+    setChildren(this.nodes.axis, `${this.period}${starts[0]}${uiLocale()}`, () => slots.map((start, i) => el('span', '', label(start, i))));
+    this.place();
 
     const parts = [...setup.devices.map((d, i) => ({ name: d.name, value: r.devices[i], colour: i % 8 })).sort((a, b) => b.value - a.value), { name: t('Everything else'), value: r.rest, colour: -1 }];
     const whole = sum(parts.map(p => p.value));

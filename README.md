@@ -137,6 +137,8 @@ Files under `/local` can be fetched without logging in, so give the plan a name 
 
 ## Energy page
 
+The day view covers the last 24 hours; its chart scrolls a week back.
+
 ```yaml
 energy_page: true
 ```
@@ -288,6 +290,8 @@ entities:
 Dateien unter `/local` sind ohne Anmeldung abrufbar, gib dem Plan daher einen schwer zu erratenden Namen. Die Darstellung nutzt [three.js](https://threejs.org) (MIT) und [fflate](https://github.com/101arrowz/fflate) (MIT).
 
 ## Energie-Seite
+
+Die Tagesansicht zeigt die letzten 24 Stunden; ihr Verlauf lässt sich eine Woche zurückschieben.
 
 ```yaml
 energy_page: true

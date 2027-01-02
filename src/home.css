@@ -808,3 +808,7 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .energy-bar[data-level="high"] i { background: #e0605c; }
 .energy-bar[data-past] i { opacity: .35; }
 .energy-bar[data-now] { box-shadow: 0 0 0 2px var(--fg); border-radius: 6px; }
+.energy-scroll { overflow-x: auto; overflow-anchor: none; overscroll-behavior-x: contain; scrollbar-width: thin; cursor: grab; padding-bottom: 6px; }
+.energy-track { display: flex; flex-direction: column; gap: 6px; }
+.energy-track .energy-axis { margin-top: 0; }
+.energy-ahead { flex: 1; min-width: 0; }

@@ -21,7 +21,8 @@ describe('energy page', () => {
   });
   test('a period has a bar for each hour, day or month', () => {
     const now = new Date(2027, 1, 10, 15).getTime();
-    expect(buckets('day', now).length).toBe(24);
+    expect(buckets('day', now).length).toBe(168);
+    expect(buckets('day', now + 25 * 60_000).at(-1)).toBe(now);
     expect(buckets('week', now).length).toBe(7);
     expect(buckets('month', now).length).toBe(28);
     expect(buckets('year', now).length).toBe(12);
