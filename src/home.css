@@ -813,9 +813,9 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .energy-track .energy-axis { margin-top: 0; }
 .energy-ahead { flex: 1; min-width: 0; }
 /* Alerts breathe: a red glow around each one swells and fades. Only the glow's opacity moves, which is cheap to draw. */
-.activities { margin: -18px 0 14px -10px; padding-top: 14px; padding-bottom: 22px; padding-left: 14px; }
-.activity.tone-red::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--tone), 0 0 14px 2px var(--tone); opacity: .55; }
+.activities { margin: -30px 0 0 -18px; padding-top: 26px; padding-bottom: 36px; padding-left: 22px; }
+.activity.tone-red::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--tone), 0 0 12px 3px var(--tone), 0 0 26px 6px color-mix(in srgb, var(--tone) 65%, transparent), inset 0 0 16px color-mix(in srgb, var(--tone) 55%, transparent); opacity: .7; }
 @media (prefers-reduced-motion: no-preference) {
   .activity.tone-red::after { animation: alert-pulse 2.4s ease-in-out var(--beat, 0s) infinite; }
 }
-@keyframes alert-pulse { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+@keyframes alert-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
