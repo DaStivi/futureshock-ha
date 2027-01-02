@@ -4,7 +4,7 @@ import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js';
 import {strFromU8} from 'fflate';
 import {NAMED} from './materials';
 import {blocks,openings,type Home,type Piece,type Tex,type Room,type Level,movement} from './sh3d';
-import {triangulate} from './obj';
+import {projectTexture,triangulate} from './obj';
 
 const M=.01;
 export interface Built {root:THREE.Group;levels:{level:Level;group:THREE.Group;clip:THREE.Plane}[];
@@ -95,8 +95,10 @@ export function build(home:Home,changed:()=>void):Built{
       if(part.startsWith('sweethome3d_window_pane')){if(!own){out.color.set('#bfe0f5');out.map=null;}out.transparent=true;out.opacity=.25;out.depthWrite=false;}
       return out;
     };
+    const bounds=new THREE.Box3().setFromObject(source.object);
     object.traverse(o=>{const mesh=o as THREE.Mesh;if(!mesh.isMesh)return;
       mesh.geometry=mesh.geometry.clone();if(!mesh.geometry.attributes.normal)mesh.geometry.computeVertexNormals();
+      if(!mesh.geometry.attributes.uv)projectTexture(mesh.geometry,bounds);
       const m=movement(mesh.name,piece.moved);
       if(m)mesh.geometry.applyMatrix4(new THREE.Matrix4().set(m[0]!,m[1]!,m[2]!,m[3]!,m[4]!,m[5]!,m[6]!,m[7]!,m[8]!,m[9]!,m[10]!,m[11]!,0,0,0,1));
       mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>material(m.name,mesh.name)):material(mesh.material.name,mesh.name);});

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { triangulate } from '../src/house3d/obj';
+import { Box3, BufferAttribute, BufferGeometry, Vector3 } from 'three';
+import { projectTexture, triangulate } from '../src/house3d/obj';
 
 describe('model faces', () => {
   // A door frame as one U-shaped face: two posts and a lintel around an opening.
@@ -19,5 +20,12 @@ describe('model faces', () => {
   });
   test('triangles stay as they are', () => {
     expect(triangulate('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1/1/1 2/2/1 3/3/1')).toContain('f 1/1/1 2/2/1 3/3/1');
+  });
+  test('a picture without coordinates is spread across the face it is on', () => {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 1, 300, 0, 1, 300, 200, 1]), 3));
+    g.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+    projectTexture(g, new Box3(new Vector3(0, 0, 0), new Vector3(300, 200, 1)));
+    expect([...g.getAttribute('uv').array]).toEqual([0, 0, 1, 0, 1, 1]);
   });
 });

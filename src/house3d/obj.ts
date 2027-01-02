@@ -1,4 +1,4 @@
-import {ShapeUtils,Vector2} from 'three';
+import {Box3,BufferAttribute,BufferGeometry,ShapeUtils,Vector2,Vector3} from 'three';
 
 /** Cuts every face with more than three corners into triangles before the model is loaded.
     OBJLoader fans them from the first corner, which paints over the opening of a U-shaped
@@ -20,4 +20,18 @@ export function triangulate(text:string):string{
     const turn=Math.sign(ShapeUtils.area(flat));
     return triangles.map(t=>{const order=Math.sign(ShapeUtils.area(t.map(i=>flat[i]!)))===-turn?[t[0]!,t[2]!,t[1]!]:t;return 'f '+order.map(i=>corners[i!]!).join(' ');}).join('\n');
   }).join('\n');
+}
+
+/** Texture coordinates for a model that brings none: the picture is laid flat onto each
+    face, from the side that face looks to, across the whole size of the model. */
+export function projectTexture(geometry:BufferGeometry,box:Box3){
+  const position=geometry.getAttribute('position'),normal=geometry.getAttribute('normal');
+  const size=box.getSize(new Vector3()),min=box.min,uv=new Float32Array(position.count*2);
+  for(let i=0;i<position.count;i++){
+    const x=(position.getX(i)-min.x)/(size.x||1),y=(position.getY(i)-min.y)/(size.y||1),z=(position.getZ(i)-min.z)/(size.z||1);
+    const nx=normal.getX(i),ny=normal.getY(i),nz=normal.getZ(i),ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz);
+    const [u,v]=az>=ax&&az>=ay?[nz<0?1-x:x,y]:ax>=ay?[nx<0?z:1-z,y]:[x,ny<0?z:1-z];
+    uv[i*2]=u!;uv[i*2+1]=v!;
+  }
+  geometry.setAttribute('uv',new BufferAttribute(uv,2));
 }
