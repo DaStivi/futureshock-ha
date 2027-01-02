@@ -151,6 +151,8 @@ energy_page:
     - { name: PC, energy: sensor.pc_energy_total, power: sensor.pc_power }
 ```
 
+If the price sensor publishes the coming prices (EPEX Spot's `data` attribute), a price card shows them hour by hour with the cheapest three hours still to come.
+
 ## Deutsch
 
 Ein Fork von [Flatwhite](https://github.com/flatwhiteflow/flatwhite-ha) von Fabio Petriccione (MIT), einer Dashboard-Karte für Home Assistant. Futureshock ergänzt eine deutsche Oberfläche sowie weitere Seiten und Kacheln. Es gehört nicht zum Originalprojekt.
@@ -299,6 +301,8 @@ energy_page:
   devices:                           # ersetzt die Geräte aus dem Energie-Dashboard
     - { name: PC, energy: sensor.pc_energie, power: sensor.pc_leistung }
 ```
+
+Liefert der Preissensor die kommenden Preise mit (EPEX Spot, Attribut `data`), zeigt eine Preiskarte sie Stunde für Stunde samt den günstigsten drei Stunden, die noch kommen.
 
 ## Licence / Lizenz
 

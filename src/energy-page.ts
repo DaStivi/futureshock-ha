@@ -79,6 +79,30 @@ export function intoBuckets(points: Point[] | undefined, starts: number[]): numb
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
+export interface Slot { start: number; end: number; price: number; }
+
+/** Spot price integrations publish the coming prices in the sensor's `data` attribute (EPEX Spot: hourly or quarter-hourly). */
+export function slotsFrom(data: unknown, from: number): Slot[] {
+  if (!Array.isArray(data)) return [];
+  return data.map((d: any) => ({ start: Date.parse(d?.start_time), end: Date.parse(d?.end_time), price: Number(d?.price_per_kwh) }))
+    .filter(s => Number.isFinite(s.price) && s.end > from && Number.isFinite(s.start)).sort((a, b) => a.start - b.start);
+}
+
+/** The cheapest unbroken stretch of the given length that has not ended yet. */
+export function cheapest(slots: Slot[], now: number, length = 3 * 3_600_000): { start: number; end: number; price: number } | undefined {
+  let best: { start: number; end: number; price: number } | undefined;
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i].end <= now) continue;
+    let j = i, weighted = 0;
+    while (j < slots.length && slots[j].start - slots[i].start < length && (j === i || slots[j].start === slots[j - 1].end)) { weighted += slots[j].price * (slots[j].end - slots[j].start); j++; }
+    const span = slots[j - 1].end - slots[i].start;
+    if (span < length) continue;
+    const price = weighted / span;
+    if (!best || price < best.price) best = { start: slots[i].start, end: slots[j - 1].end, price };
+  }
+  return best;
+}
+
 export function totals(setup: Setup, stats: Record<string, Point[]>, starts: number[], price: number | undefined) {
   const series = (ids: (string | undefined)[]) => ids.reduce((acc, id) => intoBuckets(id ? stats[id] : undefined, starts).map((v, i) => v + acc[i]), starts.map(() => 0));
   const grid = series(setup.grid.map(g => g.energy)), solar = series(setup.solar), exported = series(setup.grid.map(g => g.export));
@@ -166,6 +190,14 @@ export class EnergyPage {
     this.nodes.note = el('p', 'energy-note');
     summary.append(tabs, this.nodes.tiles, this.nodes.note);
 
+    const tariff = this.card('price', 'Electricity price');
+    tariff.hidden = true;
+    this.nodes.tariff = tariff;
+    this.nodes.priceCaption = el('div', 'energy-caption');
+    this.nodes.priceBars = el('div', 'energy-bars energy-prices');
+    this.nodes.priceAxis = el('div', 'energy-axis');
+    tariff.append(this.nodes.priceCaption, this.nodes.priceBars, this.nodes.priceAxis);
+
     const history = this.card('history', 'Over time');
     this.nodes.caption = el('div', 'energy-caption');
     this.nodes.bars = el('div', 'energy-bars');
@@ -238,7 +270,43 @@ export class EnergyPage {
       b.addEventListener('click', () => moreInfo(this.element, id!));
       return b;
     }));
+    this.tariff();
     this.nodes.devices.querySelectorAll<HTMLElement>('[data-power]').forEach(n => setText(n, power(watts(states, n.dataset.power))));
+  }
+
+  /** The coming prices as bars: green is cheap, red is dear, what has passed is faded. */
+  private tariff() {
+    const entity = this.setup?.grid.find(g => g.price)?.price;
+    const now = this.now(), midnight = new Date(now); midnight.setHours(0, 0, 0, 0);
+    const slots = slotsFrom(entity ? this.data?.states[entity]?.attributes.data : undefined, midnight.getTime());
+    this.nodes.tariff.hidden = !slots.length;
+    if (!slots.length) return;
+    const current = slots.findIndex(s => s.start <= now && s.end > now);
+    const low = Math.min(...slots.map(s => s.price)), high = Math.max(...slots.map(s => s.price));
+    const clock = (v: number) => new Intl.DateTimeFormat(uiLocale(), { hour: '2-digit', minute: '2-digit' }).format(v);
+    const day = (v: number) => new Date(v).toDateString() === midnight.toDateString() ? t('Today') : t('Tomorrow');
+    const ct = (v: number) => `${number(v * 100, 1)} ct`;
+    const range = (a: number, b: number) => `${day(a)} ${clock(a)}–${clock(b)}`;
+    const best = cheapest(slots, now);
+    const summary = () => best ? `${t('Cheapest 3 hours')}: ${range(best.start, best.end)} · Ø ${ct(best.price)}` : `${ct(low)} – ${ct(high)}`;
+    const key = JSON.stringify([current, uiLocale(), slots.map(s => [s.start, s.price])]);
+    setChildren(this.nodes.priceBars, key, () => {
+      setText(this.nodes.priceCaption, summary());
+      return slots.map((slot, i) => {
+        const bar = el('button', 'energy-bar'); bar.type = 'button';
+        const level = high > low ? (slot.price - low) / (high - low) : 0;
+        bar.dataset.level = level < 1 / 3 ? 'low' : level < 2 / 3 ? 'mid' : 'high';
+        if (slot.end <= now) bar.dataset.past = '';
+        if (i === current) bar.dataset.now = '';
+        const label = `${range(slot.start, slot.end)}: ${ct(slot.price)}`;
+        bar.setAttribute('aria-label', label);
+        const fill = el('i'); fill.style.height = `${high > 0 ? Math.max(0, slot.price) / high * 100 : 0}%`; bar.append(fill);
+        bar.addEventListener('click', () => setText(this.nodes.priceCaption, label));
+        return bar;
+      });
+    });
+    const perHour = Math.max(1, Math.round(3_600_000 / (slots[0].end - slots[0].start)));
+    setChildren(this.nodes.priceAxis, key, () => slots.map((slot, i) => el('span', '', i % (6 * perHour) ? '' : clock(slot.start))));
   }
 
   private render() {

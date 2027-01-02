@@ -799,3 +799,12 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 .energy-tile { max-height: 190px; }
 .energy-periods button { padding: 0 16px; min-width: 0; }
 @media (max-width: 480px) { .energy-periods { flex-wrap: nowrap; align-self: stretch; } .energy-periods button { flex: 1; padding: 0 4px; white-space: nowrap; } }
+.energy-price { grid-column: 1 / -1; }
+.energy-card[hidden] { display: none; }
+.energy-prices { height: 130px; gap: 2px; }
+.energy-prices + .energy-axis { gap: 2px; }
+.energy-bar[data-level="low"] i { background: #3fae7a; }
+.energy-bar[data-level="mid"] i { background: #eab23c; }
+.energy-bar[data-level="high"] i { background: #e0605c; }
+.energy-bar[data-past] i { opacity: .35; }
+.energy-bar[data-now] { box-shadow: 0 0 0 2px var(--fg); border-radius: 6px; }
