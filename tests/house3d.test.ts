@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blocks, entityOf, inPolygon, openings, hexColor } from '../src/house3d/sh3d';
+import { blocks, entityOf, inPolygon, openings, hexColor, movement } from '../src/house3d/sh3d';
 
 describe('3D plan', () => {
   const wall = { id: 'w', level: 'l', x1: 0, y1: 0, x2: 400, y2: 0, thickness: 20, h1: 250, h2: 250 };
@@ -21,5 +21,11 @@ describe('3D plan', () => {
   test('helpers', () => {
     expect(inPolygon(5, 5, [[0, 0], [10, 0], [10, 10], [0, 10]])).toBe(true);
     expect(hexColor('FF6B6B6B')).toBe('#6b6b6b');
+  });
+  test('the leaf of a door drawn open follows its hinge, the frame stays', () => {
+    const moved = [{ name: 'sweethome3d_hinge_1', matrix: [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0] }];
+    expect(movement('sweethome3d_opening_on_hinge_1_door', moved)).toEqual(moved[0]!.matrix);
+    expect(movement('sweethome3d_opening_on_hinge_1', moved)).toEqual(moved[0]!.matrix);
+    for (const part of ['frame', 'sweethome3d_hinge_1_3', 'sweethome3d_opening_on_hinge_12_door']) expect(movement(part, moved)).toBeUndefined();
   });
 });

@@ -27,7 +27,7 @@ import {el,icon,button,moreInfo,readable,connected,loadPrefs,savePrefs,fillRange
 import css from './home.css' with {type:'text'};
 const androidApp=()=>/Android/.test(navigator.userAgent)&&(/Home ?Assistant\//.test(navigator.userAgent)||'externalApp' in window||'externalAppV2' in window);
 /** Shown in the appearance bar, so it is clear which file the browser has loaded. Keep in step with package.json. */
-export const VERSION='2.2.1';
+export const VERSION='2.2.2';
 import glass from './glass.css' with {type:'text'};
 import {Lighting} from './light';
 import {FlatwhiteWeatherCard} from './weather';

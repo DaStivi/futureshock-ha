@@ -8,7 +8,7 @@ export interface Room {level:string;name:string;points:[number,number][];color?:
 export interface Material {name:string;color?:string;texture?:Tex}
 export interface Piece {
   tag:string;name:string;level:string;x:number;y:number;elevation:number;width:number;depth:number;height:number;angle:number;
-  model:string;mirrored:boolean;rotation?:number[];color?:string;texture?:Tex;materials:Material[];
+  model:string;mirrored:boolean;moved?:{name:string;matrix:number[]}[];rotation?:number[];color?:string;texture?:Tex;materials:Material[];
   /** Doors and windows: where the frame sits inside the piece's depth and width, as fractions. */
   cut?:{thickness:number;distance:number;width:number;left:number};
 }
@@ -38,10 +38,18 @@ export function parseHome(bytes:Uint8Array):Home{
     if(!model||e.getAttribute('visible')==='false'||!['pieceOfFurniture','doorOrWindow','light','shelfUnit'].includes(e.tagName))continue;
     const rotation=e.getAttribute('modelRotation')?.split(' ').map(Number);
     pieces.push({tag:e.tagName,name:str(e,'name'),level:str(e,'level')||str(e.parentElement!,'level'),x:num(e,'x'),y:num(e,'y'),elevation:num(e,'elevation'),width:num(e,'width',1),depth:num(e,'depth',1),height:num(e,'height',1),angle:num(e,'angle'),model,mirrored:e.getAttribute('modelMirrored')==='true',rotation:rotation?.length===9?rotation:undefined,color:hexColor(e.getAttribute('color')),texture:tex(children(e,'texture')[0]),
+      moved:children(e,'transformation').map(t=>({name:str(t,'name'),matrix:str(t,'matrix').split(' ').map(Number)})).filter(t=>t.matrix.length===12&&t.matrix.every(Number.isFinite)),
       materials:children(e,'material').map(m=>({name:str(m,'name'),color:hexColor(m.getAttribute('color')),texture:tex(children(m,'texture')[0])})),
       cut:e.tagName==='doorOrWindow'?{thickness:num(e,'wallThickness',1),distance:num(e,'wallDistance'),width:num(e,'wallWidth',1),left:num(e,'wallLeft')}:undefined});
   }
   return {levels:levels.length?levels:[{id:'',name:'',elevation:0,floor:12}],walls,rooms,pieces,files};
+}
+
+/** The 3×4 matrix that swings or slides a model's part, for doors and windows drawn open.
+    The plan names the hinge or rail (sweethome3d_hinge_1); what hangs on it is called
+    sweethome3d_opening_on_hinge_1_… in the model. */
+export function movement(part:string,moved:Piece['moved']):number[]|undefined{
+  return moved?.find(m=>{const joint=m.name.replace(/^sweethome3d_/,'');return new RegExp(`^sweethome3d_(opening|window_pane|mirror)_on_${joint.replace(/[^\w]/g,'')}(_|$)`).test(part);})?.matrix;
 }
 
 export interface Opening {from:number;to:number;bottom:number;top:number}

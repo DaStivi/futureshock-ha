@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js';
 import {strFromU8} from 'fflate';
 import {NAMED} from './materials';
-import {blocks,openings,type Home,type Piece,type Tex,type Room,type Level} from './sh3d';
+import {blocks,openings,type Home,type Piece,type Tex,type Room,type Level,movement} from './sh3d';
 
 const M=.01;
 export interface Built {root:THREE.Group;levels:{level:Level;group:THREE.Group;clip:THREE.Plane}[];
@@ -94,6 +94,8 @@ export function build(home:Home,changed:()=>void):Built{
     };
     object.traverse(o=>{const mesh=o as THREE.Mesh;if(!mesh.isMesh)return;
       mesh.geometry=mesh.geometry.clone();if(!mesh.geometry.attributes.normal)mesh.geometry.computeVertexNormals();
+      const m=movement(mesh.name,piece.moved);
+      if(m)mesh.geometry.applyMatrix4(new THREE.Matrix4().set(m[0]!,m[1]!,m[2]!,m[3]!,m[4]!,m[5]!,m[6]!,m[7]!,m[8]!,m[9]!,m[10]!,m[11]!,0,0,0,1));
       mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>material(m.name)):material(mesh.material.name);});
     const turned=new THREE.Group();turned.add(object);
     if(piece.rotation){const r=piece.rotation;object.applyMatrix4(new THREE.Matrix4().set(r[0]!,r[1]!,r[2]!,0,r[3]!,r[4]!,r[5]!,0,r[6]!,r[7]!,r[8]!,0,0,0,0,1));}
